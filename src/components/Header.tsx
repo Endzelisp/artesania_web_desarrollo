@@ -63,8 +63,11 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
           </a>
           <a
             href="/nosotros"
+            aria-current={currentPath === '/nosotros' ? 'page' : undefined}
             onClick={(e) => handleLinkClick(e, '/nosotros')}
-            className="hover:text-gres-glaze transition-colors py-1"
+            className={`hover:text-gres-glaze transition-colors py-1 ${
+              currentPath === '/nosotros' ? 'text-gres-glaze font-semibold' : ''
+            }`}
           >
             Nosotros
           </a>
