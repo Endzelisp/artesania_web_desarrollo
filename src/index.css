@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gres-bg: #FAF6F0;
+  --color-gres-surface: #F2ECE1;
+  --color-gres-elevated: #EAE1D2;
+  --color-gres-border: #E3D9C8;
+  --color-gres-ink: #24211E;
+  --color-gres-muted: #665B52;
+  --color-gres-glaze: #2F7A78;
+  --color-gres-glazeDark: #235E5C;
+  --color-gres-cobalt: #2B5B84;
+  --color-gres-heart: #C85A48;
+
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --shadow-ceramic: 0 10px 30px -10px rgba(36, 33, 30, 0.08);
+  --shadow-ceramic-hover: 0 18px 40px -12px rgba(36, 33, 30, 0.14);
+}
+
+@layer base {
+  body {
+    background-color: #FAF6F0;
+    color: #24211E;
+    background-image:
+      radial-gradient(rgba(102, 91, 82, 0.055) 1px, transparent 0),
+      radial-gradient(rgba(47, 122, 120, 0.035) 1px, transparent 0);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px;
+  }
+}
+
+.organic-card {
+  border-radius: 1.25rem;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.organic-card:hover {
+  transform: translateY(-4px);
+}

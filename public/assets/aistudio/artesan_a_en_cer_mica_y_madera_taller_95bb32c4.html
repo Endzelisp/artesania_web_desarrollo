@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artesanía en Cerámica y Madera — Piezas a mano hechas con amor</title>
+
+  <!-- Google Fonts: Lora (editorial serif equilibrada y cálida) + Plus Jakarta Sans (legibilidad limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuración de Design Tokens en Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gres: {
+              bg: '#FAF6F0',        // Crema Gres (Fondo principal)
+              surface: '#F2ECE1',   // Piedra Caliza (Tarjetas y superficies)
+              elevated: '#EAE1D2',  // Gres Tostado Suave (Hover / acento superficie)
+              border: '#E3D9C8',    // Arena Fina (Divisores)
+              ink: '#24211E',       // Carbón Tierra (Texto principal)
+              muted: '#665B52',     // Barro Suave (Texto secundario)
+              glaze: '#2F7A78',     // Verde Agua Esmalte (Marca principal)
+              glazeDark: '#235E5C', // Verde Agua Profundo
+              cobalt: '#2B5B84',    // Azul Cobalto Cerámico (Secundario)
+              heart: '#C85A48',     // Coral Corazón / Terracota (Acento cálido)
+            }
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'ceramic': '0 10px 30px -10px rgba(36, 33, 30, 0.08)',
+            'ceramic-hover': '0 18px 40px -12px rgba(36, 33, 30, 0.14)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Textura sutil de gres moteado para atmósfera táctil sin distraer de las piezas */
+    body {
+      background-color: #FAF6F0;
+      color: #24211E;
+      background-image:
+        radial-gradient(rgba(102, 91, 82, 0.055) 1px, transparent 0),
+        radial-gradient(rgba(47, 122, 120, 0.035) 1px, transparent 0);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    /* Bordes ligeramente orgánicos para evocación manual */
+    .organic-card {
+      border-radius: 1.25rem;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .organic-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Transición suave para el modal de detalle de pieza */
+    #pieceModal {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #pieceModal.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #pieceModal.visible-modal {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gres-glaze/20 selection:text-gres-ink">
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVEGACIÓN EDITORIAL MINIMALISTA (RUTAS NEXT.JS)                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-gres-bg/90 backdrop-blur-md border-b border-gres-border/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Marca / Firma de taller (Ruta principal "/") -->
+      <a href="/" data-route="/" class="nav-route flex items-center gap-3 group">
+        <!-- Sello gráfico inspirado en huella manual y esmalte -->
+        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gres-surface border border-gres-border flex items-center justify-center text-gres-glaze group-hover:bg-gres-glaze group-hover:text-gres-bg transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M7 18c-1.5-2.5-1.5-6.5 0-9.5C8.2 6.2 10 5 12 5s3.8 1.2 5 3.5c1.5 3 1.5 7 0 9.5" stroke-linecap="round" />
+            <path d="M6.5 18.5h11" stroke-linecap="round" />
+            <circle cx="12" cy="11.5" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <div>
+          <span class="font-serif text-lg sm:text-xl lg:text-2xl tracking-tight font-normal text-gres-ink block leading-tight">
+            Artesanía en Cerámica y Madera
+          </span>
+          <span class="text-xs text-gres-muted block mt-0.5">
+            Piezas a mano hechas con amor
+          </span>
+        </div>
+      </a>
+
+      <!-- Enlaces directos (cada uno corresponde a una ruta de Next.js App Router) -->
+      <nav aria-label="Navegación principal" class="flex items-center gap-4 sm:gap-7 text-sm font-medium text-gres-muted">
+        <a href="/piezas" data-route="/piezas" class="nav-route hover:text-gres-glaze transition-colors py-1">
+          Piezas
+        </a>
+        <a href="/nosotros" data-route="/nosotros" class="nav-route hover:text-gres-glaze transition-colors py-1">
+          Nosotros
+        </a>
+        <a href="/regalo-sorpresa" data-route="/regalo-sorpresa" class="nav-route px-4 py-2.5 rounded-full bg-gres-ink text-gres-bg hover:bg-gres-glaze transition-colors whitespace-nowrap">
+          ¿Regalo sorpresa?
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- ===================================================================== -->
+    <!-- 2. HERO EDITORIAL: GRES, MANO Y ALTA TEMPERATURA                      -->
+    <!-- ===================================================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Columna Narrativa -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gres-surface border border-gres-border text-xs font-medium text-gres-muted">
+            <span class="w-2 h-2 rounded-full bg-gres-glaze"></span>
+            <span>Modelado 100% a mano</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight text-gres-ink leading-[1.12]">
+            Gres vivo, esmaltes de <span class="italic text-gres-glaze">alta temperatura</span> y la huella de cada día.
+          </h1>
+
+          <p class="text-base sm:text-lg text-gres-muted leading-relaxed max-w-xl">
+            Cada taza, florero y pequeña escultura nace directamente de las manos y herramientas manuales—nunca de un molde en serie. Piezas vitrificadas a más de 1.240 °C donde el mineral, el fuego y lo cotidiano se encuentran.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#coleccion" class="px-6 py-3.5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors shadow-ceramic">
+              Explorar piezas recientes
+            </a>
+            <a href="#oficio" class="px-6 py-3.5 rounded-full bg-gres-surface border border-gres-border text-gres-ink font-medium text-sm hover:bg-gres-elevated transition-colors">
+              Conocer el proceso
+            </a>
+          </div>
+
+          <!-- Tres pilares rápidos de autenticidad -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-gres-border">
+            <div>
+              <p class="font-serif text-xl sm:text-2xl text-gres-ink">1.240 °C</p>
+              <p class="text-xs text-gres-muted mt-0.5">Cocción en alta</p>
+            </div>
+            <div>
+              <p class="font-serif text-xl sm:text-2xl text-gres-ink">0 Moldes</p>
+              <p class="text-xs text-gres-muted mt-0.5">Forma 100% manual</p>
+            </div>
+            <div>
+              <p class="font-serif text-xl sm:text-2xl text-gres-ink">Pieza Única</p>
+              <p class="text-xs text-gres-muted mt-0.5">Irrepetible en horno</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Visual / Composición tipo Bodegón Editorial -->
+        <div class="lg:col-span-6">
+          <div class="relative bg-gres-surface border border-gres-border rounded-[1.75rem] p-5 sm:p-8 shadow-ceramic">
+            <!-- Etiqueta superior flotante -->
+            <div class="flex items-center justify-between text-xs text-gres-muted mb-4">
+              <span class="font-medium text-gres-ink">Bitácora de Taller</span>
+              <span class="px-2.5 py-1 rounded-full bg-gres-bg border border-gres-border text-gres-cobalt font-medium">
+                Gres Chamotado &amp; Celadón
+              </span>
+            </div>
+
+            <!-- Ilustración SVG editorial representando su universo: vaso botánico acanalado + taza con corazón/carácter -->
+            <div class="aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E2D6C3] border border-gres-border/70 flex items-end justify-center p-6 relative overflow-hidden">
+              <!-- Luz suave de ventana -->
+              <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-gres-bg/60 blur-2xl"></div>
+
+              <!-- Bodegón SVG artesanal -->
+              <svg viewBox="0 0 420 280" class="w-full h-full max-h-72 drop-shadow-sm" role="img" aria-label="Ilustración de piezas en gres: florero botánico verde agua y taza modelada a mano con detalle coral">
+                <!-- Superficie de madera / piedra cálida -->
+                <ellipse cx="210" cy="246" rx="175" ry="18" fill="#D5C5AE" />
+
+                <!-- Rama silvestre en el florero -->
+                <path d="M148 135 C142 95, 128 65, 114 38" stroke="#665B52" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                <path d="M144 102 C160 86, 174 75, 186 62" stroke="#665B52" stroke-width="2" fill="none" stroke-linecap="round" />
+                <ellipse cx="111" cy="36" rx="7" ry="12" transform="rotate(-28 111 36)" fill="#588B76" />
+                <ellipse cx="131" cy="68" rx="6" ry="11" transform="rotate(32 131 68)" fill="#2F7A78" />
+                <ellipse cx="188" cy="60" rx="6" ry="11" transform="rotate(42 188 60)" fill="#6C9A86" />
+
+                <!-- Pieza 1: Florero acanalado en Verde Agua Esmalte con base de gres crudo -->
+                <g>
+                  <!-- Cuerpo esmaltado -->
+                  <path d="M122 132 C116 155, 112 195, 118 225 L178 225 C184 195, 180 155, 174 132 Z" fill="#2F7A78" />
+                  <!-- Brillo orgánico de alta temperatura -->
+                  <path d="M132 138 C128 162, 126 190, 129 216" stroke="#85C2BE" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+                  <!-- Incisiones manuales verticales -->
+                  <path d="M148 136 L148 220 M162 136 L160 220" stroke="#205957" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+                  <!-- Base sin esmaltar (gres visto) -->
+                  <path d="M118 225 L178 225 L176 239 C160 242, 136 242, 120 239 Z" fill="#D8C7B0" />
+                  <!-- Borde orgánico superior -->
+                  <ellipse cx="148" cy="132" rx="26" ry="5.5" fill="#235E5C" />
+                </g>
+
+                <!-- Pieza 2: Taza modelada a mano en crema moteado con asa cobalto y corazón coral -->
+                <g>
+                  <!-- Asa azul cobalto modelada a mano -->
+                  <path d="M294 166 C320 164, 324 206, 292 210" stroke="#2B5B84" stroke-width="9" fill="none" stroke-linecap="round" />
+                  <!-- Cuerpo taza crema gres -->
+                  <path d="M214 152 C212 185, 216 218, 224 236 C244 242, 272 242, 290 236 C297 218, 300 185, 298 152 Z" fill="#FAF6F0" stroke="#DFD3C1" stroke-width="1.5" />
+                  <!-- Interior esmalte azul cobalto -->
+                  <ellipse cx="256" cy="152" rx="42" ry="7.5" fill="#2B5B84" />
+                  <!-- Motas de hierro del gres -->
+                  <circle cx="233" cy="176" r="1.4" fill="#8C7B6B" />
+                  <circle cx="277" cy="212" r="1.5" fill="#8C7B6B" />
+                  <circle cx="238" cy="219" r="1.2" fill="#8C7B6B" />
+                  <circle cx="281" cy="173" r="1.2" fill="#8C7B6B" />
+                  <!-- Detalle narrativo: pequeño corazón terracota/coral en relieve -->
+                  <path d="M256 203 C256 203, 244 194, 244 186 C244 181, 248 178, 252 178 C254.5 178, 256 180, 256 180 C256 180, 257.5 178, 260 178 C264 178, 268 181, 268 186 C268 194, 256 203, 256 203 Z" fill="#C85A48" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Pie de foto editorial -->
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gres-muted">
+              <p>
+                <strong class="text-gres-ink font-medium">Piezas únicas:</strong> las variaciones de tono y borde son propias del modelado manual y la quema en alta.
+              </p>
+              <span class="text-gres-glaze font-medium shrink-0">Referencia visual · Fase 1</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. GALERÍA CURADA (CON FILTROS Y DETALLE INTERACTIVO)                 -->
+    <!-- ===================================================================== -->
+    <section id="coleccion" class="py-16 sm:py-24 border-t border-gres-border bg-gres-surface/55">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Encabezado + Filtros por faceta de su obra -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-xl space-y-2">
+            <span class="text-xs uppercase tracking-[0.16em] text-gres-glaze font-semibold">
+              Catálogo de Taller
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal text-gres-ink">
+              Dos mundos, una misma materia
+            </h2>
+            <p class="text-sm sm:text-base text-gres-muted">
+              Desde vasijas botánicas silenciosas hasta tazas y figuras con gestos afectivos. Haz clic en cualquier pieza para ver su ficha técnica y esmalte.
+            </p>
+          </div>
+
+          <!-- Botones de filtro -->
+          <div id="filterBar" class="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar piezas por colección">
+            <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-ink text-gres-bg transition-colors">
+              Todas las piezas
+            </button>
+            <button data-filter="botanica" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-bg border border-gres-border text-gres-muted hover:text-gres-ink transition-colors">
+              Botánica &amp; Contemplativa
+            </button>
+            <button data-filter="ludica" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-bg border border-gres-border text-gres-muted hover:text-gres-ink transition-colors">
+              Lúdica &amp; Narrativa
+            </button>
+            <button data-filter="utilitaria" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-bg border border-gres-border text-gres-muted hover:text-gres-ink transition-colors">
+              Mesa &amp; Uso Diario
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid de Piezas (Renderizado dinámico desde datos tipados) -->
+        <div id="piecesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Las tarjetas se inyectan vía JS limpio para permitir filtrado y vista rápida -->
+        </div>
+
+        <!-- Nota para Fase 2 (CMS) -->
+        <div class="mt-10 p-4 sm:p-5 rounded-2xl bg-gres-bg border border-gres-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-gres-muted">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-gres-glaze/15 text-gres-glaze flex items-center justify-center shrink-0 font-serif font-semibold">
+              i
+            </span>
+            <p>
+              <strong class="text-gres-ink font-medium">Vista previa de catálogo (Fase 1):</strong> Aquí irán las fotografías reales de alta resolución de Erika. En la Fase 2 tendrá su panel privado para subir y gestionar piezas.
+            </p>
+          </div>
+          <a href="#encargos" class="text-gres-glaze font-semibold hover:underline shrink-0">
+            Solicitar catálogo disponible →
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. EL OFICIO: POR QUÉ GRES Y POR QUÉ SIN MOLDES                       -->
+    <!-- ===================================================================== -->
+    <section id="oficio" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-28">
+          <span class="text-xs uppercase tracking-[0.16em] text-gres-heart font-semibold">
+            Honestidad de Taller
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal text-gres-ink leading-tight">
+            Sin moldes de forma. Cada curva responde al pulso de la mano.
+          </h2>
+          <p class="text-gres-muted leading-relaxed">
+            A diferencia de la cerámica vaciada en serie, aquí ninguna pieza se conforma con molde. El gres se levanta mediante pellizco, planchas y churros, usando únicamente herramientas manuales y sellos puntuales para texturas.
+          </p>
+          <div class="pt-2">
+            <div class="p-4 rounded-2xl bg-gres-surface border border-gres-border">
+              <p class="font-serif italic text-gres-ink text-base">
+                “El gres guarda la memoria de la presión de los dedos; el horno de alta temperatura la vuelve piedra.”
+              </p>
+              <p class="text-xs text-gres-muted mt-2">— Notas del taller de Erika</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Tarjeta proceso 1 -->
+          <article class="p-6 rounded-2xl bg-gres-surface border border-gres-border space-y-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gres-bg border border-gres-border font-serif text-gres-glaze">
+              01
+            </span>
+            <h3 class="font-serif text-xl text-gres-ink">Pasta de Gres</h3>
+            <p class="text-sm text-gres-muted leading-relaxed">
+              Seleccionamos pastas de gres ricas en minerales que, tras vitrificar, ofrecen una resistencia extraordinaria al uso cotidiano y una textura cálida al tacto en las bases sin esmaltar.
+            </p>
+          </article>
+
+          <!-- Tarjeta proceso 2 -->
+          <article class="p-6 rounded-2xl bg-gres-surface border border-gres-border space-y-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gres-bg border border-gres-border font-serif text-gres-cobalt">
+              02
+            </span>
+            <h3 class="font-serif text-xl text-gres-ink">Modelado Directo</h3>
+            <p class="text-sm text-gres-muted leading-relaxed">
+              Pellizco, rollos, talla e incisión directa. Los moldes solo intervienen de forma puntual para imprimir relieves o tramas sobre la superficie, jamás para dar volumen a la pieza.
+            </p>
+          </article>
+
+          <!-- Tarjeta proceso 3 -->
+          <article class="p-6 rounded-2xl bg-gres-surface border border-gres-border space-y-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gres-bg border border-gres-border font-serif text-gres-heart">
+              03
+            </span>
+            <h3 class="font-serif text-xl text-gres-ink">Esmaltes de Alta</h3>
+            <p class="text-sm text-gres-muted leading-relaxed">
+              Formulaciones minerales que funden junto con el gres a más de 1.240 °C, creando profundidad vítrea, motas naturales y transiciones irrepetibles entre pieza y pieza.
+            </p>
+          </article>
+
+          <!-- Tarjeta proceso 4 -->
+          <article class="p-6 rounded-2xl bg-gres-surface border border-gres-border space-y-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gres-bg border border-gres-border font-serif text-gres-ink">
+              04
+            </span>
+            <h3 class="font-serif text-xl text-gres-ink">Oficio Cotidiano</h3>
+            <p class="text-sm text-gres-muted leading-relaxed">
+              Exploración formal y afectiva en cada horneada: desde mini floreros silvestres hasta personajes, búhos y corazones esculpidos con humor y ternura.
+            </p>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. PALETA DE ESMALTES (MUESTRARIO INTERACTIVO DE TALLER)              -->
+    <!-- ===================================================================== -->
+    <section id="esmaltes" class="py-16 sm:py-20 border-t border-gres-border bg-gres-surface/45">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 space-y-2">
+          <span class="text-xs uppercase tracking-[0.16em] text-gres-cobalt font-semibold">
+            Cromatismo de Horno
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal text-gres-ink">
+            Esmaltes &amp; pastas que definen la colección
+          </h2>
+          <p class="text-sm sm:text-base text-gres-muted">
+            La identidad visual de esta web nace directamente de las materias primas del taller: tonos minerales que dialogan sin competir con la pieza.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+          <!-- Muestra 1 -->
+          <div class="p-4 rounded-2xl bg-gres-bg border border-gres-border space-y-3">
+            <div class="h-24 rounded-xl bg-[#2F7A78] shadow-inner flex items-end p-3">
+              <span class="text-[11px] font-medium text-white/90 bg-black/20 px-2 py-0.5 rounded-full">Brillo Celadón</span>
+            </div>
+            <div>
+              <h3 class="font-serif text-base text-gres-ink">Verde Agua Esmalte</h3>
+              <p class="text-xs text-gres-muted mt-0.5">Óxidos de cobre y hierro en reducción suave.</p>
+            </div>
+          </div>
+
+          <!-- Muestra 2 -->
+          <div class="p-4 rounded-2xl bg-gres-bg border border-gres-border space-y-3">
+            <div class="h-24 rounded-xl bg-[#2B5B84] shadow-inner flex items-end p-3">
+              <span class="text-[11px] font-medium text-white/90 bg-black/20 px-2 py-0.5 rounded-full">Vítreo Profundo</span>
+            </div>
+            <div>
+              <h3 class="font-serif text-base text-gres-ink">Azul Cobalto</h3>
+              <p class="text-xs text-gres-muted mt-0.5">Interiores de tazas, asas y trazos narrativos.</p>
+            </div>
+          </div>
+
+          <!-- Muestra 3 -->
+          <div class="p-4 rounded-2xl bg-gres-bg border border-gres-border space-y-3">
+            <div class="h-24 rounded-xl bg-[#C85A48] shadow-inner flex items-end p-3">
+              <span class="text-[11px] font-medium text-white/90 bg-black/20 px-2 py-0.5 rounded-full">Acento Cálido</span>
+            </div>
+            <div>
+              <h3 class="font-serif text-base text-gres-ink">Coral &amp; Terracota</h3>
+              <p class="text-xs text-gres-muted mt-0.5">Corazones en relieve, mejillas y detalles afectivos.</p>
+            </div>
+          </div>
+
+          <!-- Muestra 4 -->
+          <div class="p-4 rounded-2xl bg-gres-bg border border-gres-border space-y-3">
+            <div class="h-24 rounded-xl bg-[#E5D9C5] border border-gres-border shadow-inner flex items-end p-3">
+              <span class="text-[11px] font-medium text-gres-ink bg-white/60 px-2 py-0.5 rounded-full">Gres Visto</span>
+            </div>
+            <div>
+              <h3 class="font-serif text-base text-gres-ink">Gres Crema Moteado</h3>
+              <p class="text-xs text-gres-muted mt-0.5">Pasta natural vitrificada con puntos de hierro.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. ENCARGOS Y CONTACTO DIRECTO                                        -->
+    <!-- ===================================================================== -->
+    <section id="encargos" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-[2rem] bg-gres-surface border border-gres-border p-6 sm:p-10 lg:p-12 shadow-ceramic">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+          <div class="lg:col-span-6 space-y-4">
+            <span class="text-xs uppercase tracking-[0.16em] text-gres-glaze font-semibold">
+              Taller &amp; Encargos
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal text-gres-ink leading-tight">
+              ¿Buscas una pieza única o un encargo especial?
+            </h2>
+            <p class="text-sm sm:text-base text-gres-muted leading-relaxed">
+              Al trabajar sin moldes, cada pieza disponible es irrepetible. Puedes consultar por piezas de la serie actual o conversar sobre un encargo personalizado en gres de alta temperatura.
+            </p>
+            <div class="pt-2 space-y-2 text-sm text-gres-ink">
+              <p class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-gres-glaze"></span>
+                <span>Aptas para uso alimentario (esmaltes libres de plomo vitrificados en alta)</span>
+              </p>
+              <p class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-gres-cobalt"></span>
+                <span>Envíos cuidados y embalaje artesanal</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <form id="inquiryForm" class="bg-gres-bg border border-gres-border rounded-2xl p-5 sm:p-6 space-y-4">
+              <div>
+                <label for="visitorName" class="block text-xs font-medium text-gres-ink mb-1.5">Tu nombre</label>
+                <input id="visitorName" type="text" required placeholder="Ej. Camila"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/60 focus:outline-none focus:border-gres-glaze" />
+              </div>
+
+              <div>
+                <label for="interestType" class="block text-xs font-medium text-gres-ink mb-1.5">¿Qué te interesa?</label>
+                <select id="interestType"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink focus:outline-none focus:border-gres-glaze">
+                  <option value="pieza-catalogo">Consultar disponibilidad de una pieza</option>
+                  <option value="encargo-medida">Encargo personalizado (taza, florero, figura)</option>
+                  <option value="regalo">Pieza especial para regalo</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="visitorMsg" class="block text-xs font-medium text-gres-ink mb-1.5">Mensaje o pieza de referencia</label>
+                <textarea id="visitorMsg" rows="3" required placeholder="Cuéntame qué pieza te llamó la atención o qué idea tienes en mente..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/60 focus:outline-none focus:border-gres-glaze"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors">
+                Preparar consulta para el taller
+              </button>
+
+              <!-- Feedback sin alert() -->
+              <div id="formFeedback" class="hidden p-3.5 rounded-xl bg-gres-glaze/12 border border-gres-glaze/30 text-xs text-gres-ink leading-relaxed">
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 7. FOOTER SOBRIO                                                      -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-gres-border bg-gres-surface/60 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gres-muted">
+      <div class="flex items-center gap-2.5">
+        <span class="font-serif text-base text-gres-ink">Artesanía en Cerámica y Madera</span>
+        <span>·</span>
+        <span>Piezas a mano hechas con amor</span>
+      </div>
+      <p>Hecho a mano sin moldes · Prototipo inicial (Fase 1)</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 8. MODAL DE DETALLE DE PIEZA (SIN ALERT, ACCESIBLE)                   -->
+  <!-- ===================================================================== -->
+  <div id="pieceModal" class="hidden-modal fixed inset-0 z-50 bg-gres-ink/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-gres-bg border border-gres-border rounded-[1.75rem] max-w-lg w-full p-6 sm:p-7 shadow-ceramic-hover relative">
+      <button id="closeModalBtn" type="button" aria-label="Cerrar detalle" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-gres-surface border border-gres-border text-gres-ink flex items-center justify-center hover:bg-gres-elevated">
+        ✕
+      </button>
+      <div id="modalContent" class="space-y-4">
+        <!-- Se rellena dinámicamente al hacer clic en una pieza -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 9. LÓGICA INTERACTIVA (DATOS DE PIEZAS, FILTROS Y MODAL)              -->
+  <!-- ===================================================================== -->
+  <script>
+    // Catálogo inicial tipado conceptualmente (listo para migrar a src/data/pieces.ts en Next.js)
+    const PIECES = [
+      {
+        id: 'gres-01',
+        title: 'Florero Acanalado Celadón',
+        category: 'botanica',
+        categoryLabel: 'Botánica & Contemplativa',
+        glaze: 'Verde agua de alta temperatura',
+        technique: 'Levantado a mano y tallado vertical con herramienta de madera; base en gres crudo.',
+        dimensions: '14 cm alto × 8 cm diámetro',
+        accentColor: '#2F7A78',
+        secondaryColor: '#D8C7B0',
+        illustrationType: 'vase'
+      },
+      {
+        id: 'gres-02',
+        title: 'Taza Corazón en Relieve',
+        category: 'ludica',
+        categoryLabel: 'Lúdica & Narrativa',
+        glaze: 'Gres crema moteado + cobalto + detalle coral',
+        technique: 'Modelada a pellizco sin molde, asa estirada a mano y corazón aplicado en relieve.',
+        dimensions: '9.5 cm alto · 260 ml',
+        accentColor: '#C85A48',
+        secondaryColor: '#2B5B84',
+        illustrationType: 'mug-heart'
+      },
+      {
+        id: 'gres-03',
+        title: 'Vaso Silvestre Textura Impresa',
+        category: 'botanica',
+        categoryLabel: 'Botánica & Contemplativa',
+        glaze: 'Blanco hueso satinado y borde tostado',
+        technique: 'Plancha manual con impresión botánica puntual y unión vista.',
+        dimensions: '11 cm alto × 7.5 cm diámetro',
+        accentColor: '#665B52',
+        secondaryColor: '#EAE1D2',
+        illustrationType: 'cup-botanical'
+      },
+      {
+        id: 'gres-04',
+        title: 'Pequeño Búho Guardián',
+        category: 'ludica',
+        categoryLabel: 'Lúdica & Narrativa',
+        glaze: 'Óxidos naturales y esmalte turquesa',
+        technique: 'Esculpido macizo y ahuecado manual; plumaje inciso uno a uno.',
+        dimensions: '10.5 cm alto',
+        accentColor: '#2B5B84',
+        secondaryColor: '#2F7A78',
+        illustrationType: 'owl'
+      },
+      {
+        id: 'gres-05',
+        title: 'Cuenco de Mesa Cobalto',
+        category: 'utilitaria',
+        categoryLabel: 'Mesa & Uso Diario',
+        glaze: 'Interior azul cobalto profundo, exterior gres visto',
+        technique: 'Pellizco y paleteado manual; pie torneado a mano.',
+        dimensions: '6.5 cm alto × 14 cm diámetro',
+        accentColor: '#2B5B84',
+        secondaryColor: '#D8C7B0',
+        illustrationType: 'bowl'
+      },
+      {
+        id: 'gres-06',
+        title: 'Taza Flor Incisa',
+        category: 'utilitaria',
+        categoryLabel: 'Mesa & Uso Diario',
+        glaze: 'Esmalte agua marina con esgrafiado floral',
+        technique: 'Modelado manual y dibujo esgrafiado sobre engobe antes de la quema en alta.',
+        dimensions: '9 cm alto · 240 ml',
+        accentColor: '#2F7A78',
+        secondaryColor: '#C85A48',
+        illustrationType: 'mug-flower'
+      }
+    ];
+
+    // Genera un SVG artesanal distinto para cada pieza como placeholder visual de alta calidad
+    function renderPieceArtwork(piece) {
+      switch (piece.illustrationType) {
+        case 'vase':
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="156" rx="68" ry="9" fill="#DDD0BC" />
+              <path d="M96 54 C90 82, 86 116, 92 142 L148 142 C154 116, 150 82, 144 54 Z" fill="#2F7A78" />
+              <path d="M108 58 L106 138 M120 58 L120 138 M132 58 L134 138" stroke="#1E5250" stroke-width="1.5" opacity="0.55" />
+              <path d="M92 142 L148 142 L146 152 C132 155, 108 155, 94 152 Z" fill="#D8C7B0" />
+              <ellipse cx="120" cy="54" rx="24" ry="4.5" fill="#215856" />
+            </svg>`;
+        case 'mug-heart':
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="156" rx="70" ry="9" fill="#DDD0BC" />
+              <path d="M150 84 C172 82, 174 122, 148 126" stroke="#2B5B84" stroke-width="7.5" fill="none" stroke-linecap="round" />
+              <path d="M84 72 C82 102, 86 132, 92 148 C110 153, 132 153, 148 148 C154 132, 157 102, 155 72 Z" fill="#FAF6F0" stroke="#DFD3C1" stroke-width="1.4" />
+              <ellipse cx="119.5" cy="72" rx="35.5" ry="6" fill="#2B5B84" />
+              <path d="M119 118 C119 118, 108 110, 108 103 C108 98.5, 111.5 96, 115 96 C117.5 96, 119 98, 119 98 C119 98, 120.5 96, 123 96 C126.5 96, 130 98.5, 130 103 C130 110, 119 118, 119 118 Z" fill="#C85A48" />
+            </svg>`;
+        case 'cup-botanical':
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="156" rx="66" ry="9" fill="#DDD0BC" />
+              <path d="M90 66 L86 146 C106 152, 134 152, 154 146 L150 66 Z" fill="#F2ECE1" stroke="#D7C9B4" stroke-width="1.5" />
+              <ellipse cx="120" cy="66" rx="30" ry="5" fill="#DFD3C1" />
+              <path d="M120 134 L120 88 M120 116 L108 104 M120 106 L133 95 M120 96 L110 86" stroke="#665B52" stroke-width="1.6" stroke-linecap="round" />
+            </svg>`;
+        case 'owl':
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="156" rx="62" ry="9" fill="#DDD0BC" />
+              <path d="M88 146 C82 112, 86 72, 96 54 L106 62 C115 59, 125 59, 134 62 L144 54 C154 72, 158 112, 152 146 Z" fill="#2B5B84" />
+              <circle cx="108" cy="84" r="10" fill="#FAF6F0" />
+              <circle cx="132" cy="84" r="10" fill="#FAF6F0" />
+              <circle cx="108" cy="84" r="4" fill="#24211E" />
+              <circle cx="132" cy="84" r="4" fill="#24211E" />
+              <polygon points="120,91 115,99 125,99" fill="#C85A48" />
+              <path d="M104 114 Q112 120 120 114 Q128 120 136 114" stroke="#85C2BE" stroke-width="2" fill="none" stroke-linecap="round" />
+            </svg>`;
+        case 'bowl':
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="154" rx="76" ry="9" fill="#DDD0BC" />
+              <path d="M62 88 C64 126, 86 144, 120 144 C154 144, 176 126, 178 88 Z" fill="#D8C7B0" />
+              <ellipse cx="120" cy="88" rx="58" ry="12" fill="#2B5B84" />
+              <path d="M102 143 L138 143 L136 149 L104 149 Z" fill="#BFA98E" />
+            </svg>`;
+        default:
+          return `
+            <svg viewBox="0 0 240 180" class="w-full h-full">
+              <ellipse cx="120" cy="156" rx="68" ry="9" fill="#DDD0BC" />
+              <path d="M150 84 C172 82, 174 122, 148 126" stroke="#2F7A78" stroke-width="7.5" fill="none" stroke-linecap="round" />
+              <path d="M84 72 C82 102, 86 132, 92 148 C110 153, 132 153, 148 148 C154 132, 157 102, 155 72 Z" fill="#2F7A78" />
+              <ellipse cx="119.5" cy="72" rx="35.5" ry="6" fill="#205957" />
+              <circle cx="119" cy="108" r="5" fill="#C85A48" />
+              <circle cx="119" cy="96" r="4" fill="#FAF6F0" />
+              <circle cx="119" cy="120" r="4" fill="#FAF6F0" />
+              <circle cx="107" cy="108" r="4" fill="#FAF6F0" />
+              <circle cx="131" cy="108" r="4" fill="#FAF6F0" />
+            </svg>`;
+      }
+    }
+
+    const piecesGrid = document.getElementById('piecesGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('pieceModal');
+    const modalContent = document.getElementById('modalContent');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function renderPieces(filter = 'all') {
+      const filtered = filter === 'all'
+        ? PIECES
+        : PIECES.filter(p => p.category === filter);
+
+      piecesGrid.innerHTML = filtered.map(piece => `
+        <article class="organic-card bg-gres-bg border border-gres-border overflow-hidden shadow-ceramic hover:shadow-ceramic-hover flex flex-col justify-between group">
+          <div>
+            <!-- Zona visual -->
+            <div class="aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 p-5 relative flex items-center justify-center">
+              <span class="w-3 h-3 rounded-full absolute top-4 right-4 border border-white/60" style="background-color: ${piece.accentColor};" title="Tono de esmalte"></span>
+              <div class="w-full h-full transition-transform duration-500 group-hover:scale-105">
+                ${renderPieceArtwork(piece)}
+              </div>
+            </div>
+
+            <!-- Contenido -->
+            <div class="p-5 sm:p-6 space-y-2">
+              <span class="text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
+                ${piece.categoryLabel}
+              </span>
+              <h3 class="font-serif text-xl text-gres-ink group-hover:text-gres-glaze transition-colors">
+                ${piece.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-gres-muted line-clamp-2">
+                ${piece.glaze}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-6 pb-5 pt-2 flex items-center justify-between border-t border-gres-border/50">
+            <span class="text-xs text-gres-muted">${piece.dimensions}</span>
+            <button type="button" data-piece-id="${piece.id}" class="open-piece-btn text-xs font-semibold text-gres-ink hover:text-gres-glaze py-1.5 px-3 rounded-full bg-gres-surface border border-gres-border transition-colors">
+              Ver ficha
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      // Asociar eventos a botones de ficha
+      document.querySelectorAll('.open-piece-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const piece = PIECES.find(item => item.id === btn.dataset.pieceId);
+          if (piece) openPieceModal(piece);
+        });
+      });
+    }
+
+    function openPieceModal(piece) {
+      modalContent.innerHTML = `
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gres-surface border border-gres-border text-xs text-gres-muted">
+          <span class="w-2 h-2 rounded-full" style="background-color: ${piece.accentColor};"></span>
+          <span>${piece.categoryLabel}</span>
+        </div>
+        <h3 id="modalTitle" class="font-serif text-2xl sm:text-3xl text-gres-ink pr-8">
+          ${piece.title}
+        </h3>
+        <div class="h-44 rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border p-4">
+          ${renderPieceArtwork(piece)}
+        </div>
+        <dl class="space-y-2.5 text-sm pt-1">
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2 border-b border-gres-border/70">
+            <dt class="text-gres-muted">Esmalte &amp; materia</dt>
+            <dd class="font-medium text-gres-ink sm:text-right">${piece.glaze}</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2 border-b border-gres-border/70">
+            <dt class="text-gres-muted">Medidas aproximadas</dt>
+            <dd class="font-medium text-gres-ink sm:text-right">${piece.dimensions}</dd>
+          </div>
+          <div class="pt-1">
+            <dt class="text-gres-muted mb-1">Proceso manual</dt>
+            <dd class="text-gres-ink leading-relaxed">${piece.technique}</dd>
+          </div>
+        </dl>
+        <div class="pt-3 flex flex-wrap gap-3">
+          <a href="#encargos" id="inquirePieceLink" class="flex-1 text-center py-3 px-4 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors">
+            Consultar por esta pieza
+          </a>
+        </div>
+      `;
+
+      modal.classList.remove('hidden-modal');
+      modal.classList.add('visible-modal');
+
+      document.getElementById('inquirePieceLink').addEventListener('click', () => {
+        const msgBox = document.getElementById('visitorMsg');
+        msgBox.value = `Hola, me interesa consultar por "${piece.title}".`;
+        closeModal();
+      });
+    }
+
+    function closeModal() {
+      modal.classList.remove('visible-modal');
+      modal.classList.add('hidden-modal');
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Filtros
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-gres-ink', 'text-gres-bg');
+          b.classList.add('bg-gres-bg', 'border', 'border-gres-border', 'text-gres-muted');
+        });
+        btn.classList.remove('bg-gres-bg', 'border', 'border-gres-border', 'text-gres-muted');
+        btn.classList.add('bg-gres-ink', 'text-gres-bg');
+        renderPieces(btn.dataset.filter);
+      });
+    });
+
+    // Navegación simulada de rutas Next.js en esta vista previa de archivo único
+    document.querySelectorAll('.nav-route').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const route = link.dataset.route;
+        const routeMap = {
+          '/': '#inicio',
+          '/piezas': '#coleccion',
+          '/nosotros': '#oficio',
+          '/regalo-sorpresa': '#encargos'
+        };
+        if (route && routeMap[route]) {
+          e.preventDefault();
+          const target = document.querySelector(routeMap[route]);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Formulario de consulta (feedback limpio en interfaz)
+    const inquiryForm = document.getElementById('inquiryForm');
+    const formFeedback = document.getElementById('formFeedback');
+    inquiryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('visitorName').value.trim();
+      formFeedback.innerHTML = `<strong>¡Gracias, ${name}!</strong> Tu mensaje quedó listo en esta vista previa. Cuando conectemos el canal directo de Erika (WhatsApp o correo del taller), se enviará al instante.`;
+      formFeedback.classList.remove('hidden');
+      inquiryForm.reset();
+    });
+
+    // Inicializar galería
+    renderPieces('all');
+  </script>
+</body>
+</html>

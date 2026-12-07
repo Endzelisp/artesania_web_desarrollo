@@ -1,0 +1,6 @@
+{
+  "name": "Artesanía en Cerámica y Madera",
+  "description": "Piezas a mano hechas con amor: gres vivo, esmaltes de alta temperatura y modelado 100% manual sin moldes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
