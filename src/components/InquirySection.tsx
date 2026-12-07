@@ -34,9 +34,9 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
               ¿Buscas una pieza única o un encargo especial?
             </h2>
             <p className="text-sm sm:text-base text-gres-muted leading-relaxed">
-              Al trabajar sin moldes, cada pieza disponible es irrepetible. Puedes consultar por
-              piezas de la serie actual o conversar sobre un encargo personalizado en gres de alta
-              temperatura.
+              El trabajo a mano hace que cada pieza sea única y en consecuencia irrepetible. Puedes
+              consultar por piezas de la colección actual o conversar sobre un encargo
+              personalizado.
             </p>
             <div className="pt-2 space-y-2 text-sm text-gres-ink">
               <p className="flex items-center gap-2.5">
