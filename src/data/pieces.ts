@@ -10,7 +10,7 @@ export const ROUTE_SECTION_MAP: Record<NavRoute, string> = {
   '/': 'inicio',
   '/piezas': 'coleccion',
   '/nosotros': 'oficio',
-  '/regalo-sorpresa': 'encargos',
+  '/encuentra-tu-pieza': 'encuentra-tu-pieza',
 };
 
 export const FILTER_OPTIONS: FilterOption[] = [

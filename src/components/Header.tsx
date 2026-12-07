@@ -69,11 +69,16 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
             Nosotros
           </a>
           <a
-            href="/regalo-sorpresa"
-            onClick={(e) => handleLinkClick(e, '/regalo-sorpresa')}
-            className="px-4 py-2.5 rounded-full bg-gres-ink text-gres-bg hover:bg-gres-glaze transition-colors whitespace-nowrap"
+            href="/encuentra-tu-pieza"
+            aria-current={currentPath === '/encuentra-tu-pieza' ? 'page' : undefined}
+            onClick={(e) => handleLinkClick(e, '/encuentra-tu-pieza')}
+            className={`px-4 py-2.5 rounded-full text-gres-bg transition-colors whitespace-nowrap ${
+              currentPath === '/encuentra-tu-pieza'
+                ? 'bg-gres-glaze'
+                : 'bg-gres-ink hover:bg-gres-glaze'
+            }`}
           >
-            ¿Regalo sorpresa?
+            Encuentra tu pieza
           </a>
         </nav>
       </div>

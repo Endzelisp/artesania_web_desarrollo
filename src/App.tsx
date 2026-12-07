@@ -8,8 +8,11 @@ import { HeroSection } from './components/HeroSection';
 import { InquirySection } from './components/InquirySection';
 import { PieceModal } from './components/PieceModal';
 import { ROUTE_SECTION_MAP } from './data/pieces';
+import { EncuentraTuPiezaPage } from './pages/EncuentraTuPiezaPage';
 import { PiezasPage } from './pages/PiezasPage';
 import type { CeramicPiece, NavRoute } from './types/ceramic';
+
+const STANDALONE_ROUTES = new Set<string>(['/piezas', '/encuentra-tu-pieza']);
 
 function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) {
@@ -29,8 +32,6 @@ export default function App() {
   const [selectedPiece, setSelectedPiece] = useState<CeramicPiece | null>(null);
   const [inquiryMessage, setInquiryMessage] = useState('');
 
-  const isPiezasRoute = currentPath === '/piezas';
-
   const scrollToSection = useCallback((sectionId: string, behavior: ScrollBehavior = 'smooth') => {
     window.requestAnimationFrame(() => {
       document.getElementById(sectionId)?.scrollIntoView({ behavior });
@@ -39,7 +40,8 @@ export default function App() {
 
   const navigate = useCallback(
     (route: NavRoute, updateHistory = true) => {
-      const leavingPiezas = currentPath === '/piezas' && route !== '/piezas';
+      const leavingStandalone =
+        STANDALONE_ROUTES.has(currentPath) && !STANDALONE_ROUTES.has(route);
 
       if (updateHistory && normalizePathname(window.location.pathname) !== route) {
         window.history.pushState(null, '', route);
@@ -47,16 +49,16 @@ export default function App() {
 
       setCurrentPath(route);
 
-      if (route === '/piezas') {
+      if (STANDALONE_ROUTES.has(route)) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
       const sectionId = ROUTE_SECTION_MAP[route];
       if (route === '/') {
-        window.scrollTo({ top: 0, behavior: leavingPiezas ? 'auto' : 'smooth' });
+        window.scrollTo({ top: 0, behavior: leavingStandalone ? 'auto' : 'smooth' });
       } else {
-        scrollToSection(sectionId, leavingPiezas ? 'auto' : 'smooth');
+        scrollToSection(sectionId, leavingStandalone ? 'auto' : 'smooth');
       }
     },
     [currentPath, scrollToSection]
@@ -64,7 +66,7 @@ export default function App() {
 
   useEffect(() => {
     const initialPath = normalizePathname(window.location.pathname);
-    if (isNavRoute(initialPath) && initialPath !== '/' && initialPath !== '/piezas') {
+    if (isNavRoute(initialPath) && initialPath !== '/' && !STANDALONE_ROUTES.has(initialPath)) {
       scrollToSection(ROUTE_SECTION_MAP[initialPath], 'auto');
     }
 
@@ -72,7 +74,7 @@ export default function App() {
       const nextPath = normalizePathname(window.location.pathname);
       setCurrentPath(nextPath);
 
-      if (nextPath === '/piezas' || nextPath === '/') {
+      if (nextPath === '/' || STANDALONE_ROUTES.has(nextPath)) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (isNavRoute(nextPath)) {
         scrollToSection(ROUTE_SECTION_MAP[nextPath], 'auto');
@@ -85,29 +87,45 @@ export default function App() {
 
   const handleInquirePiece = useCallback(
     (piece: CeramicPiece) => {
+      const leavingStandalone = STANDALONE_ROUTES.has(currentPath);
       setInquiryMessage(`Hola, me interesa consultar por "${piece.title}".`);
       setSelectedPiece(null);
-      navigate('/regalo-sorpresa');
+
+      if (normalizePathname(window.location.pathname) !== '/') {
+        window.history.pushState(null, '', '/#encargos');
+      }
+      setCurrentPath('/');
+      scrollToSection('encargos', leavingStandalone ? 'auto' : 'smooth');
     },
-    [navigate]
+    [currentPath, scrollToSection]
   );
+
+  const renderMainContent = () => {
+    if (currentPath === '/piezas') {
+      return <PiezasPage onSelectPiece={setSelectedPiece} />;
+    }
+
+    if (currentPath === '/encuentra-tu-pieza') {
+      return <EncuentraTuPiezaPage />;
+    }
+
+    return (
+      <>
+        <HeroSection />
+        <CollectionSection showFilters={false} onSelectPiece={setSelectedPiece} />
+        <CraftSection />
+        <GlazesSection />
+        <InquirySection message={inquiryMessage} onMessageChange={setInquiryMessage} />
+      </>
+    );
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header currentPath={currentPath} onNavigate={(route) => navigate(route)} />
 
       <main id="inicio" className="flex-1">
-        {isPiezasRoute ? (
-          <PiezasPage onSelectPiece={setSelectedPiece} />
-        ) : (
-          <>
-            <HeroSection />
-            <CollectionSection showFilters={false} onSelectPiece={setSelectedPiece} />
-            <CraftSection />
-            <GlazesSection />
-            <InquirySection message={inquiryMessage} onMessageChange={setInquiryMessage} />
-          </>
-        )}
+        {renderMainContent()}
       </main>
 
       <Footer />
