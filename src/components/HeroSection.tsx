@@ -4,11 +4,6 @@ export function HeroSection() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Columna Narrativa */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gres-surface border border-gres-border text-xs font-medium text-gres-muted">
-            <span className="w-2 h-2 rounded-full bg-gres-glaze" />
-            <span>Modelado 100% a mano</span>
-          </div>
-
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight text-gres-ink leading-[1.12]">
             Gres vivo, esmaltes de{' '}
             <span className="italic text-gres-glaze">alta temperatura</span> y la huella de cada

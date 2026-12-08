@@ -47,7 +47,7 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
               </p>
               <p className="flex items-center gap-2.5">
                 <span className="w-2 h-2 rounded-full bg-gres-cobalt" />
-                <span>Envíos cuidados y embalaje artesanal</span>
+                <span>Envíos bien embalados a toda Venezuela</span>
               </p>
             </div>
           </div>

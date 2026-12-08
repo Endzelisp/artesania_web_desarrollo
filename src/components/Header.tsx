@@ -42,7 +42,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
               Artesanía en Cerámica y Madera
             </span>
             <span className="text-xs text-gres-muted block mt-0.5">
-              Piezas a mano hechas con amor
+              Piezas hechas a mano con amor
             </span>
           </div>
         </a>

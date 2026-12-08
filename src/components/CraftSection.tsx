@@ -33,11 +33,6 @@ export function CraftSection() {
               key={step.number}
               className="p-6 rounded-2xl bg-gres-surface border border-gres-border space-y-3"
             >
-              <span
-                className={`inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gres-bg border border-gres-border font-serif ${step.numberColorClass}`}
-              >
-                {step.number}
-              </span>
               <h3 className="font-serif text-xl text-gres-ink">{step.title}</h3>
               <p className="text-sm text-gres-muted leading-relaxed">{step.description}</p>
             </article>
