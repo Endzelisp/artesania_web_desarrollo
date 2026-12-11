@@ -6,12 +6,18 @@ import { HeroSection } from './components/HeroSection';
 import { InquirySection } from './components/InquirySection';
 import { PieceModal } from './components/PieceModal';
 import { ROUTE_SECTION_MAP } from './data/pieces';
+import { AdminPage } from './pages/AdminPage';
 import { EncuentraTuPiezaPage } from './pages/EncuentraTuPiezaPage';
 import { NosotrosPage } from './pages/NosotrosPage';
 import { PiezasPage } from './pages/PiezasPage';
 import type { CeramicPiece, NavRoute } from './types/ceramic';
 
-const STANDALONE_ROUTES = new Set<string>(['/piezas', '/nosotros', '/encuentra-tu-pieza']);
+const STANDALONE_ROUTES = new Set<string>([
+  '/piezas',
+  '/nosotros',
+  '/encuentra-tu-pieza',
+  '/admin',
+]);
 
 function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) {
@@ -112,6 +118,10 @@ export default function App() {
       return <EncuentraTuPiezaPage />;
     }
 
+    if (currentPath === '/admin') {
+      return <AdminPage />;
+    }
+
     return (
       <>
         <HeroSection />
@@ -121,9 +131,15 @@ export default function App() {
     );
   };
 
+  const isAdminRoute = currentPath === '/admin';
+
   return (
     <div className="min-h-screen flex flex-col">
-      <Header currentPath={currentPath} onNavigate={(route) => navigate(route)} />
+      <Header
+        currentPath={currentPath}
+        onNavigate={(route) => navigate(route)}
+        minimal={isAdminRoute}
+      />
 
       <main id="inicio" className="flex-1">
         {renderMainContent()}

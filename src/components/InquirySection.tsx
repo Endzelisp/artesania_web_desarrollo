@@ -6,18 +6,65 @@ interface InquirySectionProps {
   onMessageChange: (value: string) => void;
 }
 
+const COUNTRY_CODES = [
+  { code: '+58', label: 'Venezuela +58' },
+  { code: '+57', label: 'Colombia +57' },
+  { code: '+34', label: 'España +34' },
+  { code: '+1', label: 'EE. UU. +1' },
+  { code: '+52', label: 'México +52' },
+  { code: '+54', label: 'Argentina +54' },
+  { code: '+56', label: 'Chile +56' },
+  { code: '+51', label: 'Perú +51' },
+  { code: '+593', label: 'Ecuador +593' },
+  { code: '+507', label: 'Panamá +507' },
+  { code: '+598', label: 'Uruguay +598' },
+] as const;
+
 export function InquirySection({ message, onMessageChange }: InquirySectionProps) {
   const [visitorName, setVisitorName] = useState('');
+  const [preferEmail, setPreferEmail] = useState(false);
+  const [preferPhone, setPreferPhone] = useState(false);
+  const [visitorEmail, setVisitorEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+58');
+  const [visitorPhone, setVisitorPhone] = useState('');
+  const [contactError, setContactError] = useState<string | null>(null);
   const [interestType, setInterestType] = useState<InquiryType>('pieza-catalogo');
   const [submittedName, setSubmittedName] = useState<string | null>(null);
+
+  const toggleEmail = () => {
+    setPreferEmail((prev) => {
+      const next = !prev;
+      if (next) setContactError(null);
+      return next;
+    });
+  };
+
+  const togglePhone = () => {
+    setPreferPhone((prev) => {
+      const next = !prev;
+      if (next) setContactError(null);
+      return next;
+    });
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedName = visitorName.trim();
     if (!trimmedName) return;
 
+    if (!preferEmail && !preferPhone) {
+      setContactError('Selecciona al menos una forma de contacto (correo electrónico o teléfono).');
+      return;
+    }
+
+    setContactError(null);
     setSubmittedName(trimmedName);
     setVisitorName('');
+    setVisitorEmail('');
+    setVisitorPhone('');
+    setCountryCode('+58');
+    setPreferEmail(false);
+    setPreferPhone(false);
     setInterestType('pieza-catalogo');
     onMessageChange('');
   };
@@ -73,6 +120,167 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
                   placeholder="Ej. Camila"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/60 focus:outline-none focus:border-gres-glaze"
                 />
+              </div>
+
+              {/* Selección condicional de contacto */}
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs font-medium text-gres-ink mb-2">
+                    ¿Cómo prefieres que te contactemos?
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      aria-pressed={preferEmail}
+                      aria-label="Correo electrónico"
+                      title="Correo electrónico"
+                      onClick={toggleEmail}
+                      className={`min-h-[44px] py-2.5 px-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                        preferEmail
+                          ? 'bg-gres-glaze text-gres-bg border-gres-glaze'
+                          : 'bg-gres-surface/60 border-gres-border text-gres-muted hover:text-gres-ink hover:border-gres-glaze/50'
+                      }`}
+                    >
+                      <svg
+                        className="w-5 h-5 sm:hidden"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <path d="m4 7 8 6 8-6" />
+                      </svg>
+                      <span className="hidden sm:inline">Correo electrónico</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={preferPhone}
+                      aria-label="Teléfono"
+                      title="Teléfono"
+                      onClick={togglePhone}
+                      className={`min-h-[44px] py-2.5 px-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                        preferPhone
+                          ? 'bg-gres-glaze text-gres-bg border-gres-glaze'
+                          : 'bg-gres-surface/60 border-gres-border text-gres-muted hover:text-gres-ink hover:border-gres-glaze/50'
+                      }`}
+                    >
+                      <svg
+                        className="w-5 h-5 sm:hidden"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                      <span className="hidden sm:inline">Teléfono</span>
+                    </button>
+                  </div>
+                </div>
+
+                {contactError && (
+                  <p role="alert" className="text-xs text-gres-heart font-medium">
+                    {contactError}
+                  </p>
+                )}
+
+                {preferEmail && (
+                  <div>
+                    <label
+                      htmlFor="visitorEmail"
+                      className="block text-xs font-medium text-gres-ink mb-1.5"
+                    >
+                      Correo electrónico
+                    </label>
+                    <div className="relative">
+                      <span
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gres-muted pointer-events-none"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                          <path d="m4 7 8 6 8-6" />
+                        </svg>
+                      </span>
+                      <input
+                        id="visitorEmail"
+                        type="email"
+                        required
+                        value={visitorEmail}
+                        onChange={(e) => setVisitorEmail(e.target.value)}
+                        placeholder="Aquí tu correo"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/60 focus:outline-none focus:border-gres-glaze"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {preferPhone && (
+                  <div>
+                    <label
+                      htmlFor="visitorPhone"
+                      className="block text-xs font-medium text-gres-ink mb-1.5"
+                    >
+                      Teléfono
+                    </label>
+                    <div className="flex items-center rounded-xl bg-gres-surface/60 border border-gres-border focus-within:border-gres-glaze overflow-hidden">
+                      <span
+                        className="pl-3.5 pr-1.5 text-gres-muted pointer-events-none shrink-0"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </span>
+                      <select
+                        id="countryCode"
+                        aria-label="Código internacional de país"
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        className="bg-transparent py-2.5 pl-1 pr-2 text-xs sm:text-sm text-gres-ink border-r border-gres-border/80 focus:outline-none shrink-0 cursor-pointer"
+                      >
+                        {COUNTRY_CODES.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="visitorPhone"
+                        type="tel"
+                        inputMode="tel"
+                        required
+                        value={visitorPhone}
+                        onChange={(e) => setVisitorPhone(e.target.value)}
+                        placeholder="412 123 4567"
+                        className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-gres-ink placeholder:text-gres-muted/60 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
