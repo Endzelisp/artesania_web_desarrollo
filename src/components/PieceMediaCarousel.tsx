@@ -5,13 +5,14 @@ import { PieceArtwork } from './PieceArtwork';
 
 interface PieceMediaCarouselProps {
   piece: CeramicPiece;
+  variant?: 'card' | 'modal';
 }
 
 type MediaSlide =
   | { kind: 'image'; src: string; alt: string }
   | { kind: 'svg'; view: ArtworkView };
 
-export function PieceMediaCarousel({ piece }: PieceMediaCarouselProps) {
+export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarouselProps) {
   const slides = useMemo<MediaSlide[]>(() => {
     if (piece.images && piece.images.length > 0) {
       return piece.images.map((src, index) => ({
@@ -31,6 +32,7 @@ export function PieceMediaCarousel({ piece }: PieceMediaCarouselProps) {
   }, [piece.images, piece.previewViews, piece.title]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
   const safeIndex = activeIndex < slides.length ? activeIndex : 0;
   const activeSlide = slides[safeIndex];
   const hasMultiple = slides.length > 1;
@@ -45,21 +47,41 @@ export function PieceMediaCarousel({ piece }: PieceMediaCarouselProps) {
     setActiveIndex((prev) => (prev + 1) % slides.length);
   };
 
+  const containerClassName =
+    variant === 'modal'
+      ? 'aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border relative overflow-hidden flex items-center justify-center'
+      : 'aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 relative overflow-hidden flex items-center justify-center';
+
+  const isFailedImage = activeSlide.kind === 'image' && Boolean(failedUrls[activeSlide.src]);
+
   return (
-    <div className="aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 relative overflow-hidden flex items-center justify-center">
-      {activeSlide.kind === 'image' ? (
+    <div className={containerClassName}>
+      {activeSlide.kind === 'image' && !isFailedImage ? (
         <img
           src={activeSlide.src}
           alt={activeSlide.alt}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          referrerPolicy="no-referrer"
+          loading={variant === 'modal' ? 'eager' : 'lazy'}
+          onError={() =>
+            setFailedUrls((prev) => ({
+              ...prev,
+              [activeSlide.src]: true,
+            }))
+          }
+          className={`w-full h-full object-cover ${
+            variant === 'card' ? 'transition-transform duration-500 group-hover:scale-105' : ''
+          }`}
         />
       ) : (
-        <div className="w-full h-full p-5 transition-transform duration-500 group-hover:scale-105">
+        <div
+          className={`w-full h-full p-5 ${
+            variant === 'card' ? 'transition-transform duration-500 group-hover:scale-105' : ''
+          }`}
+        >
           <PieceArtwork
             type={piece.illustrationType}
             title={piece.title}
-            view={activeSlide.view}
+            view={activeSlide.kind === 'svg' ? activeSlide.view : 'main'}
           />
         </div>
       )}

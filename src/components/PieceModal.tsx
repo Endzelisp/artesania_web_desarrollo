@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { CeramicPiece } from '../types/ceramic';
-import { PieceArtwork } from './PieceArtwork';
+import { PieceMediaCarousel } from './PieceMediaCarousel';
 
 interface PieceModalProps {
   piece: CeramicPiece | null;
@@ -48,7 +48,7 @@ export function PieceModal({ piece, onClose, onInquire }: PieceModalProps) {
       }}
     >
       {piece && (
-        <div className="bg-gres-bg border border-gres-border rounded-[1.75rem] max-w-lg w-full p-6 sm:p-7 shadow-ceramic-hover relative">
+        <div className="bg-gres-bg border border-gres-border rounded-[1.75rem] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-ceramic-hover relative">
           <button
             type="button"
             onClick={onClose}
@@ -68,9 +68,7 @@ export function PieceModal({ piece, onClose, onInquire }: PieceModalProps) {
               {piece.title}
             </h3>
 
-            <div className="h-44 rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border p-4">
-              <PieceArtwork type={piece.illustrationType} title={piece.title} />
-            </div>
+            <PieceMediaCarousel key={piece.id} piece={piece} variant="modal" />
 
             <dl className="space-y-2.5 text-sm pt-1">
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2 border-b border-gres-border/70">
