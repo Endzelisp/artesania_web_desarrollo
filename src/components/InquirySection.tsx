@@ -326,7 +326,7 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
                 type="submit"
                 className="w-full py-3 px-5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors cursor-pointer"
               >
-                Preparar consulta para el taller
+                Enviar mensaje al taller
               </button>
 
               {submittedName && (
