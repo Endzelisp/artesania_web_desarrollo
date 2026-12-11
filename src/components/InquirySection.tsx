@@ -28,7 +28,7 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
   const [countryCode, setCountryCode] = useState('+58');
   const [visitorPhone, setVisitorPhone] = useState('');
   const [contactError, setContactError] = useState<string | null>(null);
-  const [interestType, setInterestType] = useState<InquiryType>('pieza-catalogo');
+  const [interestType, setInterestType] = useState<InquiryType>('pregunta');
   const [submittedName, setSubmittedName] = useState<string | null>(null);
 
   const toggleEmail = () => {
@@ -65,7 +65,7 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
     setCountryCode('+58');
     setPreferEmail(false);
     setPreferPhone(false);
-    setInterestType('pieza-catalogo');
+    setInterestType('pregunta');
     onMessageChange('');
   };
 
@@ -296,9 +296,9 @@ export function InquirySection({ message, onMessageChange }: InquirySectionProps
                   onChange={(e) => setInterestType(e.target.value as InquiryType)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink focus:outline-none focus:border-gres-glaze"
                 >
-                  <option value="pieza-catalogo">Consultar disponibilidad de una pieza</option>
+                  <option value="pregunta">Hacer una pregunta</option>
                   <option value="encargo-medida">
-                    Encargo personalizado (taza, florero, figura)
+                    Encargo personalizado (Una taza, un florero, ¿el logo de Batman?)
                   </option>
                   <option value="regalo">Pieza especial para regalo</option>
                 </select>

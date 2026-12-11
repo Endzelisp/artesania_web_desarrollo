@@ -50,6 +50,6 @@ export interface GlazeSample {
   badgeClass: string;
 }
 
-export type InquiryType = 'pieza-catalogo' | 'encargo-medida' | 'regalo';
+export type InquiryType = 'pregunta' | 'encargo-medida' | 'regalo';
 
 export type NavRoute = '/' | '/piezas' | '/nosotros' | '/encuentra-tu-pieza';
