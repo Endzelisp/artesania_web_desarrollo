@@ -51,33 +51,35 @@ export function Header({ currentPath, onNavigate, minimal = false }: HeaderProps
         {!minimal && (
           <nav
             aria-label="Navegación principal"
-            className="flex items-center gap-4 sm:gap-7 text-sm font-medium text-gres-muted"
+            className="w-full md:w-auto flex items-center justify-between md:justify-start gap-4 md:gap-7 text-sm font-medium text-gres-muted"
           >
-            <a
-              href="/piezas"
-              aria-current={currentPath === '/piezas' ? 'page' : undefined}
-              onClick={(e) => handleLinkClick(e, '/piezas')}
-              className={`hover:text-gres-glaze transition-colors py-1 ${
-                currentPath === '/piezas' ? 'text-gres-glaze font-semibold' : ''
-              }`}
-            >
-              Piezas
-            </a>
-            <a
-              href="/nosotros"
-              aria-current={currentPath === '/nosotros' ? 'page' : undefined}
-              onClick={(e) => handleLinkClick(e, '/nosotros')}
-              className={`hover:text-gres-glaze transition-colors py-1 ${
-                currentPath === '/nosotros' ? 'text-gres-glaze font-semibold' : ''
-              }`}
-            >
-              Nosotros
-            </a>
+            <div className="flex items-center gap-5 sm:gap-7">
+              <a
+                href="/piezas"
+                aria-current={currentPath === '/piezas' ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, '/piezas')}
+                className={`hover:text-gres-glaze transition-colors py-1 ${
+                  currentPath === '/piezas' ? 'text-gres-glaze font-semibold' : ''
+                }`}
+              >
+                Piezas
+              </a>
+              <a
+                href="/nosotros"
+                aria-current={currentPath === '/nosotros' ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, '/nosotros')}
+                className={`hover:text-gres-glaze transition-colors py-1 ${
+                  currentPath === '/nosotros' ? 'text-gres-glaze font-semibold' : ''
+                }`}
+              >
+                Nosotros
+              </a>
+            </div>
             <a
               href="/encuentra-tu-pieza"
               aria-current={currentPath === '/encuentra-tu-pieza' ? 'page' : undefined}
               onClick={(e) => handleLinkClick(e, '/encuentra-tu-pieza')}
-              className={`px-4 py-2.5 rounded-full text-gres-bg transition-colors whitespace-nowrap ${
+              className={`px-4 py-2.5 rounded-full text-gres-bg transition-colors whitespace-nowrap shrink-0 ${
                 currentPath === '/encuentra-tu-pieza'
                   ? 'bg-gres-glaze'
                   : 'bg-gres-ink hover:bg-gres-glaze'
