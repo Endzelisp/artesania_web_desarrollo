@@ -34,6 +34,7 @@ export const PIECES: CeramicPiece[] = [
     accentBgClass: 'bg-gres-glaze',
     secondaryColor: '#D8C7B0',
     illustrationType: 'vase',
+    previewViews: ['main', 'detail', 'side'],
   },
   {
     id: 'gres-02',
@@ -48,6 +49,7 @@ export const PIECES: CeramicPiece[] = [
     accentBgClass: 'bg-gres-heart',
     secondaryColor: '#2B5B84',
     illustrationType: 'mug-heart',
+    previewViews: ['main', 'detail'],
   },
   {
     id: 'gres-03',
@@ -75,6 +77,7 @@ export const PIECES: CeramicPiece[] = [
     accentBgClass: 'bg-gres-cobalt',
     secondaryColor: '#2F7A78',
     illustrationType: 'owl',
+    previewViews: ['main', 'detail'],
   },
   {
     id: 'gres-05',
@@ -88,6 +91,7 @@ export const PIECES: CeramicPiece[] = [
     accentBgClass: 'bg-gres-cobalt',
     secondaryColor: '#D8C7B0',
     illustrationType: 'bowl',
+    previewViews: ['main', 'detail'],
   },
   {
     id: 'gres-06',

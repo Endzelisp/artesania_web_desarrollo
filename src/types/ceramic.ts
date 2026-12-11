@@ -10,6 +10,8 @@ export type IllustrationType =
   | 'bowl'
   | 'mug-flower';
 
+export type ArtworkView = 'main' | 'detail' | 'side';
+
 export interface CeramicPiece {
   id: string;
   title: string;
@@ -22,6 +24,10 @@ export interface CeramicPiece {
   accentBgClass: string;
   secondaryColor: string;
   illustrationType: IllustrationType;
+  /** URLs de fotos reales (ImageKit / Supabase). Cuando existan, reemplazan al placeholder SVG. */
+  images?: string[];
+  /** Vistas de muestra para el prototipo cuando aún no hay URLs reales cargadas. */
+  previewViews?: ArtworkView[];
 }
 
 export interface FilterOption {

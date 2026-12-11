@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FILTER_OPTIONS, PIECES } from '../data/pieces';
 import type { CeramicPiece, PieceFilter } from '../types/ceramic';
-import { PieceArtwork } from './PieceArtwork';
+import { PieceMediaCarousel } from './PieceMediaCarousel';
 
 interface CollectionSectionProps {
   onSelectPiece: (piece: CeramicPiece) => void;
@@ -91,11 +91,7 @@ export function CollectionSection({
               className="organic-card bg-gres-bg border border-gres-border overflow-hidden shadow-ceramic hover:shadow-ceramic-hover flex flex-col justify-between group"
             >
               <div>
-                <div className="aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 p-5 relative flex items-center justify-center">
-                  <div className="w-full h-full transition-transform duration-500 group-hover:scale-105">
-                    <PieceArtwork type={piece.illustrationType} title={piece.title} />
-                  </div>
-                </div>
+                <PieceMediaCarousel piece={piece} />
 
                 <div className="p-5 sm:p-6 space-y-2">
                   <span className="text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
