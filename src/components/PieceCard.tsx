@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react';
 import type { CeramicPiece } from '../types/ceramic';
+import { PieceCardBody } from './PieceCardBody';
 import { PieceMediaCarousel } from './PieceMediaCarousel';
 
 interface PieceCardProps {
@@ -45,25 +46,7 @@ export function PieceCard({
         </button>
       </div>
 
-      <div className="p-5 sm:p-6 flex-1 piece-card-body">
-        <span className="piece-card-category text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
-          {piece.categoryLabel}
-        </span>
-        <h3 className="piece-card-title font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
-          {piece.title}
-        </h3>
-        <p className="piece-card-glaze text-xs sm:text-sm text-gres-muted line-clamp-2">
-          {piece.glaze}
-        </p>
-
-        <button
-          type="button"
-          onClick={() => onSelectPiece(piece)}
-          className="piece-card-action text-xs font-semibold text-gres-ink hover:text-gres-glaze py-1.5 px-3 rounded-full bg-gres-surface border border-gres-border transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          Ver ficha
-        </button>
-      </div>
+      <PieceCardBody piece={piece} onSelectPiece={onSelectPiece} />
     </article>
   );
 }

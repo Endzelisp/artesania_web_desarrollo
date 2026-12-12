@@ -10,6 +10,7 @@ export interface CeramicPiece {
   glaze: string;
   technique: string;
   dimensions: string;
+  price: number;
   accentBgClass: string;
   images: string[];
 }
