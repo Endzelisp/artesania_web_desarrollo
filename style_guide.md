@@ -156,6 +156,7 @@ Catalog card hover states share a single unified CSS clock defined on `.organic-
   - `/lista-de-deseos` — LocalStorage-backed saved wishlist pieces with centered empty state
   - `/encuentra-tu-pieza` — Guided piece finder
   - `/admin` — Private direct-access route (never expose public links to `/admin` in `Header` or `Footer`)
+  - Unknown routes (`*`) — Render `NotFoundPage` with a direct return link to `/` (never silently fall back to Home)
 - **Minimal Dependency Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react`. Do not leave unused packages in `package.json`.
 - **Prohibited Patterns:**
   - No fake telemetry tickers, system status indicators, execution tags, or `//` code-comment headings.

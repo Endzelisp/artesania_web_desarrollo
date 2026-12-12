@@ -10,6 +10,7 @@ import { AdminPage } from './pages/AdminPage';
 import { EncuentraTuPiezaPage } from './pages/EncuentraTuPiezaPage';
 import { ListaDeDeseosPage } from './pages/ListaDeDeseosPage';
 import { NosotrosPage } from './pages/NosotrosPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { PiezasPage } from './pages/PiezasPage';
 import type { CeramicPiece, NavRoute } from './types/ceramic';
 
@@ -196,18 +197,22 @@ export default function App() {
       );
     }
 
-    return (
-      <>
-        <HeroSection />
-        <CollectionSection
-          showFilters={false}
-          onSelectPiece={setSelectedPiece}
-          favoriteIds={favoriteIdSet}
-          onToggleFavorite={handleToggleFavorite}
-        />
-        <InquirySection message={inquiryMessage} onMessageChange={setInquiryMessage} />
-      </>
-    );
+    if (currentPath === '/') {
+      return (
+        <>
+          <HeroSection />
+          <CollectionSection
+            showFilters={false}
+            onSelectPiece={setSelectedPiece}
+            favoriteIds={favoriteIdSet}
+            onToggleFavorite={handleToggleFavorite}
+          />
+          <InquirySection message={inquiryMessage} onMessageChange={setInquiryMessage} />
+        </>
+      );
+    }
+
+    return <NotFoundPage onGoHome={() => navigate('/')} />;
   };
 
   const isAdminRoute = currentPath === '/admin';
