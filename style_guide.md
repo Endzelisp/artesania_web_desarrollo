@@ -90,11 +90,14 @@ Use **exactly two font families**:
 
 ## 5. Components & Interaction Patterns
 
-### Top Navigation (`Header`)
-- Sticky bar: `sticky top-0 z-40 bg-gres-bg/90 backdrop-blur-md border-b border-gres-border/80`.
-- Left brand lockup: circular vessel emblem + brand name in `font-serif` + tagline `Piezas hechas a mano con amor`.
-- Responsive `<nav>` (`!minimal`): on mobile (`< md`), `<nav>` spans full width (`w-full md:w-auto flex items-center justify-between md:justify-start gap-4 md:gap-7`) with `Piezas` and `Nosotros` on the left and `Encuentra tu pieza` CTA on the right.
-- On the private `/admin` route, `Header` renders with `minimal={true}` (logo and tagline only).
+### Top Navigation (`Header` & `MobileHeader`)
+- Single sticky bar: `sticky top-0 z-40 bg-gres-bg/90 backdrop-blur-md border-b border-gres-border/80`.
+- **Desktop & Tablet (`md:` and up, `hidden md:flex`):** Left brand lockup (circular vessel emblem + brand name in `font-serif` + tagline `Piezas hechas a mano con amor`), horizontal links (`Piezas`, `Nosotros`, `Lista de Deseos`), and `Encuentra tu pieza` CTA on the right.
+- **Mobile (`< md`, dedicated `MobileHeader` with `md:hidden`):**
+  - Single-row top bar with circular logo + brand text on the left and a `44x44px` menu toggle (`Menu` / `X` from `lucide-react`) on the right.
+  - On scroll down (`scrollY > 36px`, expanding back at `scrollY < 10px`), the brand text smoothly fades and collapses (`300ms`), tightening bar padding (`py-3` → `py-2`) so only the circular logo and menu button remain visible.
+  - Tapping the menu button opens a full-width dropdown panel directly below the header with `Piezas`, `Nosotros`, `Lista de Deseos`, and `Encuentra tu pieza` stacked vertically at uniform spacing (`min-h-[44px]`, `gap-2.5`).
+- On the private `/admin` route, `Header` renders with `minimal={true}` (logo + `"Administración del taller"` tagline, plus a directly visible `Cerrar sesión` button on the right when authenticated—no dropdown menu).
 
 ### Buttons & Interactive Controls
 All interactive buttons must include `cursor-pointer` and accessible focus states (`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50`).

@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { NavRoute } from '../types/ceramic';
+import { MobileHeader } from './MobileHeader';
 
 interface HeaderProps {
   currentPath: string;
@@ -22,7 +23,14 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-gres-bg/90 backdrop-blur-md border-b border-gres-border/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-4">
+      <MobileHeader
+        currentPath={currentPath}
+        onNavigate={onNavigate}
+        minimal={minimal}
+        onAdminLogout={onAdminLogout}
+      />
+
+      <div className="hidden md:flex max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex-wrap items-center justify-between gap-4">
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
