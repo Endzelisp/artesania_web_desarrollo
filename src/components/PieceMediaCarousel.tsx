@@ -102,11 +102,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
       : 'aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 relative overflow-hidden flex items-center justify-center';
 
   const renderFallback = () => (
-    <div
-      className={`w-full h-full p-6 flex flex-col items-center justify-center gap-2 text-center text-gres-muted ${
-        variant === 'card' ? 'organic-card-media' : ''
-      }`}
-    >
+    <div className="w-full h-full p-6 flex flex-col items-center justify-center gap-2 text-center text-gres-muted">
       <ImageOff className="w-6 h-6 opacity-60" strokeWidth={1.5} aria-hidden="true" />
       <span className="font-serif text-sm text-gres-ink">{piece.title}</span>
     </div>
@@ -130,9 +126,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
             [slide.src]: true,
           }))
         }
-        className={`w-full h-full object-cover select-none ${
-          variant === 'card' ? 'organic-card-media' : ''
-        }`}
+        className="w-full h-full object-cover select-none"
       />
     );
   };

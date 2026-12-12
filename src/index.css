@@ -32,35 +32,31 @@
 }
 
 .organic-card {
+  --card-hover-duration: 420ms;
+  --card-hover-ease: cubic-bezier(0.33, 1, 0.68, 1);
   border-radius: 1.25rem;
   will-change: transform;
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform var(--card-hover-duration) var(--card-hover-ease),
+    box-shadow var(--card-hover-duration) var(--card-hover-ease);
 }
 
-.organic-card-media {
-  will-change: transform;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+.organic-card-title {
+  transition: color var(--card-hover-duration) var(--card-hover-ease);
 }
 
 .organic-card:hover {
-  transform: translateY(-4px);
-}
-
-.organic-card:hover .organic-card-media {
-  transform: scale(1.05);
+  transform: translateY(-3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .organic-card,
-  .organic-card-media {
+  .organic-card-title {
     transition: none;
     will-change: auto;
   }
 
-  .organic-card:hover,
-  .organic-card:hover .organic-card-media {
+  .organic-card:hover {
     transform: none;
   }
 }

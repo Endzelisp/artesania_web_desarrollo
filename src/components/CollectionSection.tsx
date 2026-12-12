@@ -97,7 +97,7 @@ export function CollectionSection({
                   <span className="text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
                     {piece.categoryLabel}
                   </span>
-                  <h3 className="font-serif text-xl text-gres-ink group-hover:text-gres-glaze transition-colors duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]">
+                  <h3 className="font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
                     {piece.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-gres-muted line-clamp-2">{piece.glaze}</p>
