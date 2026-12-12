@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { NavRoute } from '../types/ceramic';
 
@@ -5,9 +6,15 @@ interface HeaderProps {
   currentPath: string;
   onNavigate: (route: NavRoute) => void;
   minimal?: boolean;
+  onAdminLogout?: () => void;
 }
 
-export function Header({ currentPath, onNavigate, minimal = false }: HeaderProps) {
+export function Header({
+  currentPath,
+  onNavigate,
+  minimal = false,
+  onAdminLogout,
+}: HeaderProps) {
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, route: NavRoute) => {
     event.preventDefault();
     onNavigate(route);
@@ -43,7 +50,7 @@ export function Header({ currentPath, onNavigate, minimal = false }: HeaderProps
               Artesanía en Cerámica y Madera
             </span>
             <span className="text-xs text-gres-muted block mt-0.5">
-              Piezas hechas a mano con amor
+              {minimal ? 'Administración del taller' : 'Piezas hechas a mano con amor'}
             </span>
           </div>
         </a>
@@ -88,6 +95,17 @@ export function Header({ currentPath, onNavigate, minimal = false }: HeaderProps
               Encuentra tu pieza
             </a>
           </nav>
+        )}
+
+        {minimal && onAdminLogout && (
+          <button
+            type="button"
+            onClick={onAdminLogout}
+            className="ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gres-surface border border-gres-border text-xs sm:text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+          >
+            <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
+            <span>Cerrar sesión</span>
+          </button>
         )}
       </div>
     </header>

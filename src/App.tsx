@@ -36,6 +36,7 @@ export default function App() {
   );
   const [selectedPiece, setSelectedPiece] = useState<CeramicPiece | null>(null);
   const [inquiryMessage, setInquiryMessage] = useState('');
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
   const scrollToSection = useCallback((sectionId: string, behavior: ScrollBehavior = 'smooth') => {
     window.requestAnimationFrame(() => {
@@ -119,7 +120,12 @@ export default function App() {
     }
 
     if (currentPath === '/admin') {
-      return <AdminPage />;
+      return (
+        <AdminPage
+          isAuthenticated={isAdminAuthenticated}
+          onLoginSuccess={() => setIsAdminAuthenticated(true)}
+        />
+      );
     }
 
     return (
@@ -139,6 +145,9 @@ export default function App() {
         currentPath={currentPath}
         onNavigate={(route) => navigate(route)}
         minimal={isAdminRoute}
+        onAdminLogout={
+          isAdminRoute && isAdminAuthenticated ? () => setIsAdminAuthenticated(false) : undefined
+        }
       />
 
       <main id="inicio" className="flex-1">

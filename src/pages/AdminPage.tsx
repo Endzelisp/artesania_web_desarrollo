@@ -1,11 +1,15 @@
-import { Eye, EyeOff, LogOut } from 'lucide-react';
+import { Eye, EyeOff, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 const TEMP_USER = 'admin';
 const TEMP_PASS = '1234';
 
-export function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+interface AdminPageProps {
+  isAuthenticated: boolean;
+  onLoginSuccess: () => void;
+}
+
+export function AdminPage({ isAuthenticated, onLoginSuccess }: AdminPageProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -15,51 +19,45 @@ export function AdminPage() {
     event.preventDefault();
 
     if (username.trim() === TEMP_USER && password === TEMP_PASS) {
-      setIsAuthenticated(true);
+      onLoginSuccess();
       setErrorMessage(null);
       setUsername('');
       setPassword('');
+      setShowPassword(false);
       return;
     }
 
     setErrorMessage('Usuario o contraseña incorrectos. Verifica los datos e intenta de nuevo.');
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setErrorMessage(null);
-    setPassword('');
-    setShowPassword(false);
-  };
-
   if (isAuthenticated) {
     return (
       <section
         id="admin-panel"
-        className="py-12 sm:py-16 min-h-[70vh] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="py-10 sm:py-12 min-h-[70vh] max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-5 sm:gap-6"
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-gres-border">
-          <div className="space-y-1.5">
-            <p className="text-xs uppercase tracking-[0.16em] text-gres-glaze font-semibold">
-              Administración de taller
-            </p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-gres-ink">
-              Panel del taller
-            </h1>
-            <p className="text-sm text-gres-muted">
-              Espacio base listo para gestionar piezas, fotografías, precios e inventario.
-            </p>
-          </div>
-
+        <nav
+          aria-label="Acciones de administración"
+          className="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-gres-surface border border-gres-border"
+        >
           <button
             type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 rounded-full bg-gres-surface border border-gres-border text-xs sm:text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            onClick={() => {}}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
           >
-            <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
-            <span>Cerrar sesión</span>
+            <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>Nueva Publicación</span>
           </button>
-        </div>
+        </nav>
+
+        <section
+          aria-label="Productos publicados"
+          className="flex-1 rounded-2xl bg-gres-surface/55 border border-gres-border p-8 sm:p-12 min-h-[280px] flex items-center justify-center text-center"
+        >
+          <p className="text-sm sm:text-base text-gres-muted">
+            aquí irá el listado de productos publicados
+          </p>
+        </section>
       </section>
     );
   }
