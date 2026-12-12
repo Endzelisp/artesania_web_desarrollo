@@ -36,4 +36,9 @@ export interface GlazeSample {
 
 export type InquiryType = 'pregunta' | 'encargo-medida' | 'regalo';
 
-export type NavRoute = '/' | '/piezas' | '/nosotros' | '/encuentra-tu-pieza';
+export type NavRoute =
+  | '/'
+  | '/piezas'
+  | '/nosotros'
+  | '/lista-de-deseos'
+  | '/encuentra-tu-pieza';

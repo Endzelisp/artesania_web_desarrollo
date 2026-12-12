@@ -153,6 +153,7 @@ Catalog card hover states share a single unified CSS clock defined on `.organic-
   - `/` — Home (`HeroSection`, `CollectionSection` without filters, `InquirySection`)
   - `/piezas` — Full catalog with category filter tabs
   - `/nosotros` — Craftsmanship story and glaze swatches
+  - `/lista-de-deseos` — LocalStorage-backed saved wishlist pieces with centered empty state
   - `/encuentra-tu-pieza` — Guided piece finder
   - `/admin` — Private direct-access route (never expose public links to `/admin` in `Header` or `Footer`)
 - **Minimal Dependency Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react`. Do not leave unused packages in `package.json`.

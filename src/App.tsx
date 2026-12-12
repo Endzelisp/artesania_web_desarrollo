@@ -8,6 +8,7 @@ import { PieceModal } from './components/PieceModal';
 import { ROUTE_SECTION_MAP } from './data/pieces';
 import { AdminPage } from './pages/AdminPage';
 import { EncuentraTuPiezaPage } from './pages/EncuentraTuPiezaPage';
+import { ListaDeDeseosPage } from './pages/ListaDeDeseosPage';
 import { NosotrosPage } from './pages/NosotrosPage';
 import { PiezasPage } from './pages/PiezasPage';
 import type { CeramicPiece, NavRoute } from './types/ceramic';
@@ -15,6 +16,7 @@ import type { CeramicPiece, NavRoute } from './types/ceramic';
 const STANDALONE_ROUTES = new Set<string>([
   '/piezas',
   '/nosotros',
+  '/lista-de-deseos',
   '/encuentra-tu-pieza',
   '/admin',
 ]);
@@ -169,6 +171,16 @@ export default function App() {
 
     if (currentPath === '/nosotros') {
       return <NosotrosPage />;
+    }
+
+    if (currentPath === '/lista-de-deseos') {
+      return (
+        <ListaDeDeseosPage
+          favoriteIds={favoriteIdSet}
+          onToggleFavorite={handleToggleFavorite}
+          onSelectPiece={setSelectedPiece}
+        />
+      );
     }
 
     if (currentPath === '/encuentra-tu-pieza') {

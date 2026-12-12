@@ -90,9 +90,12 @@ export function Header({
                 Nosotros
               </a>
               <a
-                href="#lista-de-deseos"
-                onClick={(e) => e.preventDefault()}
-                className="hover:text-gres-glaze transition-colors py-1 whitespace-nowrap"
+                href="/lista-de-deseos"
+                aria-current={currentPath === '/lista-de-deseos' ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, '/lista-de-deseos')}
+                className={`hover:text-gres-glaze transition-colors py-1 whitespace-nowrap ${
+                  currentPath === '/lista-de-deseos' ? 'text-gres-glaze font-semibold' : ''
+                }`}
               >
                 Lista de Deseos
               </a>
