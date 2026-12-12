@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CollectionSection } from './components/CollectionSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -30,6 +30,32 @@ function isNavRoute(pathname: string): pathname is NavRoute {
   return pathname in ROUTE_SECTION_MAP;
 }
 
+const WISHLIST_STORAGE_KEY = 'artesania_wishlist_ids';
+
+function readWishlistFromStorage(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(parsed.filter((item): item is string => typeof item === 'string' && item.length > 0))
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeWishlistToStorage(ids: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePathname(window.location.pathname)
@@ -37,6 +63,30 @@ export default function App() {
   const [selectedPiece, setSelectedPiece] = useState<CeramicPiece | null>(null);
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readWishlistFromStorage());
+
+  const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  useEffect(() => {
+    writeWishlistToStorage(favoriteIds);
+  }, [favoriteIds]);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === WISHLIST_STORAGE_KEY) {
+        setFavoriteIds(readWishlistFromStorage());
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const handleToggleFavorite = useCallback((pieceId: string) => {
+    setFavoriteIds((prev) =>
+      prev.includes(pieceId) ? prev.filter((id) => id !== pieceId) : [...prev, pieceId]
+    );
+  }, []);
 
   const scrollToSection = useCallback((sectionId: string, behavior: ScrollBehavior = 'smooth') => {
     window.requestAnimationFrame(() => {
@@ -108,7 +158,13 @@ export default function App() {
 
   const renderMainContent = () => {
     if (currentPath === '/piezas') {
-      return <PiezasPage onSelectPiece={setSelectedPiece} />;
+      return (
+        <PiezasPage
+          onSelectPiece={setSelectedPiece}
+          favoriteIds={favoriteIdSet}
+          onToggleFavorite={handleToggleFavorite}
+        />
+      );
     }
 
     if (currentPath === '/nosotros') {
@@ -131,7 +187,12 @@ export default function App() {
     return (
       <>
         <HeroSection />
-        <CollectionSection showFilters={false} onSelectPiece={setSelectedPiece} />
+        <CollectionSection
+          showFilters={false}
+          onSelectPiece={setSelectedPiece}
+          favoriteIds={favoriteIdSet}
+          onToggleFavorite={handleToggleFavorite}
+        />
         <InquirySection message={inquiryMessage} onMessageChange={setInquiryMessage} />
       </>
     );
