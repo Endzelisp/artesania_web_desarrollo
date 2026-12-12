@@ -1,10 +1,11 @@
+'use client';
+
 import { LogOut, Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import type { NavRoute } from '../types/ceramic';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 interface MobileHeaderProps {
   currentPath: string;
-  onNavigate: (route: NavRoute) => void;
   minimal?: boolean;
   onAdminLogout?: () => void;
 }
@@ -14,7 +15,6 @@ const SCROLL_EXIT_PX = 10;
 
 export function MobileHeader({
   currentPath,
-  onNavigate,
   minimal = false,
   onAdminLogout,
 }: MobileHeaderProps) {
@@ -65,12 +65,6 @@ export function MobileHeader({
     };
   }, [isMenuOpen]);
 
-  const handleRouteClick = (event: MouseEvent<HTMLAnchorElement>, route: NavRoute) => {
-    event.preventDefault();
-    setIsMenuOpen(false);
-    onNavigate(route);
-  };
-
   return (
     <div ref={rootRef} className="md:hidden relative">
       <div
@@ -78,9 +72,9 @@ export function MobileHeader({
           isScrolled ? 'py-2' : 'py-3'
         }`}
       >
-        <a
+        <Link
           href="/"
-          onClick={(e) => handleRouteClick(e, '/')}
+          onClick={() => setIsMenuOpen(false)}
           className={`flex items-center min-w-0 group transition-[gap] duration-300 ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none ${
             isScrolled ? 'gap-0' : 'gap-3'
           }`}
@@ -119,7 +113,7 @@ export function MobileHeader({
               {minimal ? 'Administración del taller' : 'Piezas hechas a mano con amor'}
             </span>
           </div>
-        </a>
+        </Link>
 
         {!minimal && (
           <button
@@ -157,10 +151,10 @@ export function MobileHeader({
           className="absolute left-0 right-0 top-full bg-gres-bg/98 backdrop-blur-md border-t border-b border-gres-border shadow-ceramic"
         >
           <div className="px-4 py-4 flex flex-col gap-2.5">
-            <a
+            <Link
               href="/piezas"
               aria-current={currentPath === '/piezas' ? 'page' : undefined}
-              onClick={(e) => handleRouteClick(e, '/piezas')}
+              onClick={() => setIsMenuOpen(false)}
               className={`min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium transition-colors ${
                 currentPath === '/piezas'
                   ? 'bg-gres-surface text-gres-glaze font-semibold'
@@ -168,11 +162,11 @@ export function MobileHeader({
               }`}
             >
               Piezas
-            </a>
-            <a
+            </Link>
+            <Link
               href="/nosotros"
               aria-current={currentPath === '/nosotros' ? 'page' : undefined}
-              onClick={(e) => handleRouteClick(e, '/nosotros')}
+              onClick={() => setIsMenuOpen(false)}
               className={`min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium transition-colors ${
                 currentPath === '/nosotros'
                   ? 'bg-gres-surface text-gres-glaze font-semibold'
@@ -180,11 +174,11 @@ export function MobileHeader({
               }`}
             >
               Nosotros
-            </a>
-            <a
+            </Link>
+            <Link
               href="/lista-de-deseos"
               aria-current={currentPath === '/lista-de-deseos' ? 'page' : undefined}
-              onClick={(e) => handleRouteClick(e, '/lista-de-deseos')}
+              onClick={() => setIsMenuOpen(false)}
               className={`min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium transition-colors ${
                 currentPath === '/lista-de-deseos'
                   ? 'bg-gres-surface text-gres-glaze font-semibold'
@@ -192,11 +186,11 @@ export function MobileHeader({
               }`}
             >
               Lista de Deseos
-            </a>
-            <a
+            </Link>
+            <Link
               href="/encuentra-tu-pieza"
               aria-current={currentPath === '/encuentra-tu-pieza' ? 'page' : undefined}
-              onClick={(e) => handleRouteClick(e, '/encuentra-tu-pieza')}
+              onClick={() => setIsMenuOpen(false)}
               className={`min-h-[44px] px-4 rounded-full flex items-center justify-center text-sm font-medium text-gres-bg transition-colors ${
                 currentPath === '/encuentra-tu-pieza'
                   ? 'bg-gres-glaze'
@@ -204,7 +198,7 @@ export function MobileHeader({
               }`}
             >
               Encuentra tu pieza
-            </a>
+            </Link>
           </div>
         </nav>
       )}

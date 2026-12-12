@@ -1,3 +1,5 @@
+'use client';
+
 import { Heart } from 'lucide-react';
 import type { CeramicPiece } from '../types/ceramic';
 import { PieceCardBody } from './PieceCardBody';

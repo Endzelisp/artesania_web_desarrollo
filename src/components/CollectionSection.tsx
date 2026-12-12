@@ -1,23 +1,31 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { FILTER_OPTIONS, PIECES } from '../data/pieces';
 import type { CeramicPiece, PieceFilter } from '../types/ceramic';
 import { PieceCard } from './PieceCard';
+import { useStorefront } from './StorefrontProvider';
 
 interface CollectionSectionProps {
-  onSelectPiece: (piece: CeramicPiece) => void;
-  favoriteIds: ReadonlySet<string>;
-  onToggleFavorite: (pieceId: string) => void;
+  onSelectPiece?: (piece: CeramicPiece) => void;
+  favoriteIds?: ReadonlySet<string>;
+  onToggleFavorite?: (pieceId: string) => void;
   showFilters?: boolean;
   isStandalonePage?: boolean;
 }
 
 export function CollectionSection({
-  onSelectPiece,
-  favoriteIds,
-  onToggleFavorite,
+  onSelectPiece: onSelectPieceProp,
+  favoriteIds: favoriteIdsProp,
+  onToggleFavorite: onToggleFavoriteProp,
   showFilters = false,
   isStandalonePage = false,
 }: CollectionSectionProps) {
+  const storefront = useStorefront();
+  const onSelectPiece = onSelectPieceProp ?? storefront.setSelectedPiece;
+  const favoriteIds = favoriteIdsProp ?? storefront.favoriteIds;
+  const onToggleFavorite = onToggleFavoriteProp ?? storefront.toggleFavorite;
+
   const [activeFilter, setActiveFilter] = useState<PieceFilter>('all');
 
   const filteredPieces = useMemo(() => {

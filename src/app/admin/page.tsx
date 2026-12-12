@@ -1,15 +1,14 @@
+'use client';
+
 import { Eye, EyeOff, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { useStorefront } from '../../components/StorefrontProvider';
 
 const TEMP_USER = 'admin';
 const TEMP_PASS = '1234';
 
-interface AdminPageProps {
-  isAuthenticated: boolean;
-  onLoginSuccess: () => void;
-}
-
-export function AdminPage({ isAuthenticated, onLoginSuccess }: AdminPageProps) {
+export default function AdminRoutePage() {
+  const { isAdminAuthenticated, loginAdmin } = useStorefront();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +18,7 @@ export function AdminPage({ isAuthenticated, onLoginSuccess }: AdminPageProps) {
     event.preventDefault();
 
     if (username.trim() === TEMP_USER && password === TEMP_PASS) {
-      onLoginSuccess();
+      loginAdmin();
       setErrorMessage(null);
       setUsername('');
       setPassword('');
@@ -30,7 +29,7 @@ export function AdminPage({ isAuthenticated, onLoginSuccess }: AdminPageProps) {
     setErrorMessage('Usuario o contraseña incorrectos. Verifica los datos e intenta de nuevo.');
   };
 
-  if (isAuthenticated) {
+  if (isAdminAuthenticated) {
     return (
       <section
         id="admin-panel"

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
 @theme {
   --color-gres-bg: #FAF6F0;
   --color-gres-surface: #F2ECE1;
@@ -11,9 +16,6 @@
   --color-gres-glazeDark: #235E5C;
   --color-gres-cobalt: #2B5B84;
   --color-gres-heart: #C85A48;
-
-  --font-serif: "Lora", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 
   --shadow-ceramic: 0 10px 30px -10px rgba(36, 33, 30, 0.08);
   --shadow-ceramic-hover: 0 18px 40px -12px rgba(36, 33, 30, 0.14);

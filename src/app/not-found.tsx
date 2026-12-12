@@ -1,10 +1,7 @@
 import { Home } from 'lucide-react';
+import Link from 'next/link';
 
-interface NotFoundPageProps {
-  onGoHome: () => void;
-}
-
-export function NotFoundPage({ onGoHome }: NotFoundPageProps) {
+export default function NotFound() {
   return (
     <section
       id="ruta-no-encontrada"
@@ -25,17 +22,13 @@ export function NotFoundPage({ onGoHome }: NotFoundPageProps) {
         </p>
 
         <div className="pt-2">
-          <a
+          <Link
             href="/"
-            onClick={(event) => {
-              event.preventDefault();
-              onGoHome();
-            }}
             className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors shadow-ceramic cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
           >
             <Home className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Regresa a la tienda</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

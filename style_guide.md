@@ -14,7 +14,7 @@ Design system and UI specification for AI agents and engineers working on this c
 
 ---
 
-## 2. Color System (`src/index.css` `@theme`)
+## 2. Color System (`src/app/globals.css` `@theme`)
 
 Always use the `gres-*` design tokens defined in Tailwind CSS v4 (`@theme`). Do not introduce generic Tailwind palettes (`slate-*`, `gray-*`, `indigo-*`, etc.) or arbitrary hex values outside this palette (except the two warm gradient stops for image containers).
 
@@ -42,7 +42,7 @@ Always use the `gres-*` design tokens defined in Tailwind CSS v4 (`@theme`). Do 
 
 ---
 
-## 3. Typography & Hierarchy (`index.html` + `@theme`)
+## 3. Typography & Hierarchy (`src/app/layout.tsx` + `@theme`)
 
 Use **exactly two font families**:
 
@@ -149,18 +149,19 @@ Catalog card hover states share a single unified CSS clock defined on `.organic-
 
 ## 7. Routing Architecture & Code Guardrails
 
-- **Client-Side SPA Routing:** History API (`window.history.pushState` + `popstate`) managed in `src/App.tsx`:
-  - `/` — Home (`HeroSection`, `CollectionSection` without filters, `InquirySection`)
-  - `/piezas` — Full catalog with category filter tabs
-  - `/nosotros` — Craftsmanship story and glaze swatches
-  - `/lista-de-deseos` — LocalStorage-backed saved wishlist pieces with centered empty state
-  - `/encuentra-tu-pieza` — Guided piece finder
-  - `/admin` — Private direct-access route (never expose public links to `/admin` in `Header` or `Footer`)
-  - Unknown routes (`*`) — Render `NotFoundPage` with a direct return link to `/` (never silently fall back to Home)
-- **Minimal Dependency Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react`. Do not leave unused packages in `package.json`.
+- **Next.js App Router (`src/app/`):**
+  - `/` (`src/app/page.tsx`) — Home (`HeroSection`, `CollectionSection` without filters, `InquirySection`)
+  - `/piezas` (`src/app/piezas/page.tsx`) — Full catalog with category filter tabs
+  - `/nosotros` (`src/app/nosotros/page.tsx`) — Craftsmanship story and glaze swatches
+  - `/lista-de-deseos` (`src/app/lista-de-deseos/page.tsx`) — LocalStorage-backed saved wishlist pieces with centered empty state
+  - `/encuentra-tu-pieza` (`src/app/encuentra-tu-pieza/page.tsx`) — Guided piece finder
+  - `/admin` (`src/app/admin/page.tsx`) — Private direct-access route (never expose public links to `/admin` in `Header` or `Footer`)
+  - Unknown routes (`src/app/not-found.tsx`) — Native Next.js 404 view with a direct return link to `/` (never silently fall back to Home)
+  - Shared state (`StorefrontProvider` in `src/app/layout.tsx`) — Syncs wishlist IDs, modal preview (`PieceModal`), inquiry message pre-fill, and admin session across routes
+- **Minimal Dependency Stack:** Next.js App Router + React 19 + TypeScript + Tailwind CSS v4 (`@tailwindcss/postcss`) + `lucide-react`. Do not leave unused packages in `package.json`.
 - **Prohibited Patterns:**
   - No fake telemetry tickers, system status indicators, execution tags, or `//` code-comment headings.
   - No static metadata wrapped in bordered pill badges.
   - No thick left accent borders (`border-l-4`) on cards or quotes.
-  - No separate `.css` files outside `src/index.css` and no inline `style` attributes for layout/theming.
-- **Verification Checklist:** After any code change, run `vite build` and `tsc --noEmit`, and verify there is zero horizontal overflow across mobile (`360px`–`390px`) and desktop (`1280px`–`1440px`).
+  - No separate `.css` files outside `src/app/globals.css` and no inline `style` attributes for layout/theming.
+- **Verification Checklist:** After any code change, run `next build` and `tsc --noEmit`, and verify there is zero horizontal overflow across mobile (`360px`–`390px`) and desktop (`1280px`–`1440px`).

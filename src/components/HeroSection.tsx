@@ -1,4 +1,7 @@
+'use client';
+
 import { ImageOff } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { PIECES } from '../data/pieces';
 
@@ -32,12 +35,12 @@ export function HeroSection() {
             >
               Explorar piezas recientes
             </a>
-            <a
-              href="#oficio"
+            <Link
+              href="/nosotros"
               className="px-6 py-3.5 rounded-full bg-gres-surface border border-gres-border text-gres-ink font-medium text-sm hover:bg-gres-elevated transition-colors"
             >
               Conocer el proceso
-            </a>
+            </Link>
           </div>
         </div>
 

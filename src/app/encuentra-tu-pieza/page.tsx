@@ -1,4 +1,4 @@
-export function EncuentraTuPiezaPage() {
+export default function EncuentraTuPiezaRoutePage() {
   return (
     <section
       id="encuentra-tu-pieza"

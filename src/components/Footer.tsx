@@ -1,3 +1,5 @@
+'use client';
+
 const INSTAGRAM_URL = '';
 const WHATSAPP_URL = '';
 

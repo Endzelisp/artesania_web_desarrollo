@@ -1,20 +1,14 @@
+'use client';
+
 import { Heart } from 'lucide-react';
 import { useMemo } from 'react';
-import { PieceCard } from '../components/PieceCard';
-import { PIECES } from '../data/pieces';
-import type { CeramicPiece } from '../types/ceramic';
+import { PieceCard } from '../../components/PieceCard';
+import { useStorefront } from '../../components/StorefrontProvider';
+import { PIECES } from '../../data/pieces';
 
-interface ListaDeDeseosPageProps {
-  favoriteIds: ReadonlySet<string>;
-  onToggleFavorite: (pieceId: string) => void;
-  onSelectPiece: (piece: CeramicPiece) => void;
-}
+export default function ListaDeDeseosRoutePage() {
+  const { favoriteIds, toggleFavorite, setSelectedPiece } = useStorefront();
 
-export function ListaDeDeseosPage({
-  favoriteIds,
-  onToggleFavorite,
-  onSelectPiece,
-}: ListaDeDeseosPageProps) {
   const savedPieces = useMemo(
     () => PIECES.filter((piece) => favoriteIds.has(piece.id)),
     [favoriteIds]
@@ -45,8 +39,8 @@ export function ListaDeDeseosPage({
               key={piece.id}
               piece={piece}
               isFavorite={favoriteIds.has(piece.id)}
-              onToggleFavorite={onToggleFavorite}
-              onSelectPiece={onSelectPiece}
+              onToggleFavorite={toggleFavorite}
+              onSelectPiece={setSelectedPiece}
             />
           ))}
         </div>

@@ -11,6 +11,7 @@ export interface CeramicPiece {
   technique: string;
   dimensions: string;
   price: number;
+  createAt: string;
   accentBgClass: string;
   images: string[];
 }

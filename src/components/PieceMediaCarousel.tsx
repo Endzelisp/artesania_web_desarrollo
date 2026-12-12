@@ -1,3 +1,5 @@
+'use client';
+
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { CeramicPiece } from '../types/ceramic';

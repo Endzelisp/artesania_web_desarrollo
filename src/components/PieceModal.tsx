@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
-import type { CeramicPiece } from '../types/ceramic';
+'use client';
+
+import { useCallback, useEffect } from 'react';
 import { PieceMediaCarousel } from './PieceMediaCarousel';
+import { useStorefront } from './StorefrontProvider';
 
-interface PieceModalProps {
-  piece: CeramicPiece | null;
-  onClose: () => void;
-  onInquire: (piece: CeramicPiece) => void;
-}
+export function PieceModal() {
+  const { selectedPiece: piece, setSelectedPiece, inquirePiece: onInquire } = useStorefront();
 
-export function PieceModal({ piece, onClose, onInquire }: PieceModalProps) {
+  const onClose = useCallback(() => {
+    setSelectedPiece(null);
+  }, [setSelectedPiece]);
+
   useEffect(() => {
     if (!piece) return;
 
