@@ -60,12 +60,12 @@ export function Header({
             aria-label="Navegación principal"
             className="w-full md:w-auto flex items-center justify-between md:justify-start gap-4 md:gap-7 text-sm font-medium text-gres-muted"
           >
-            <div className="flex items-center gap-5 sm:gap-7">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-7">
               <a
                 href="/piezas"
                 aria-current={currentPath === '/piezas' ? 'page' : undefined}
                 onClick={(e) => handleLinkClick(e, '/piezas')}
-                className={`hover:text-gres-glaze transition-colors py-1 ${
+                className={`hover:text-gres-glaze transition-colors py-1 whitespace-nowrap ${
                   currentPath === '/piezas' ? 'text-gres-glaze font-semibold' : ''
                 }`}
               >
@@ -75,11 +75,18 @@ export function Header({
                 href="/nosotros"
                 aria-current={currentPath === '/nosotros' ? 'page' : undefined}
                 onClick={(e) => handleLinkClick(e, '/nosotros')}
-                className={`hover:text-gres-glaze transition-colors py-1 ${
+                className={`hover:text-gres-glaze transition-colors py-1 whitespace-nowrap ${
                   currentPath === '/nosotros' ? 'text-gres-glaze font-semibold' : ''
                 }`}
               >
                 Nosotros
+              </a>
+              <a
+                href="#lista-de-deseos"
+                onClick={(e) => e.preventDefault()}
+                className="hover:text-gres-glaze transition-colors py-1 whitespace-nowrap"
+              >
+                Lista de Deseos
               </a>
             </div>
             <a
