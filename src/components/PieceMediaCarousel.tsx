@@ -1,47 +1,38 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import type { ArtworkView, CeramicPiece } from '../types/ceramic';
-import { PieceArtwork } from './PieceArtwork';
+import type { CeramicPiece } from '../types/ceramic';
 
 interface PieceMediaCarouselProps {
   piece: CeramicPiece;
   variant?: 'card' | 'modal';
 }
 
-type MediaSlide =
-  | { kind: 'image'; src: string; alt: string }
-  | { kind: 'svg'; view: ArtworkView };
+interface MediaSlide {
+  src: string;
+  alt: string;
+}
 
 export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarouselProps) {
-  const slides = useMemo<MediaSlide[]>(() => {
-    if (piece.images && piece.images.length > 0) {
-      return piece.images.map((src, index) => ({
-        kind: 'image',
+  const slides = useMemo<MediaSlide[]>(
+    () =>
+      piece.images.map((src, index) => ({
         src,
         alt: `${piece.title} — foto ${index + 1}`,
-      }));
-    }
-
-    const views: ArtworkView[] =
-      piece.previewViews && piece.previewViews.length > 0 ? piece.previewViews : ['main'];
-
-    return views.map((view) => ({
-      kind: 'svg',
-      view,
-    }));
-  }, [piece.images, piece.previewViews, piece.title]);
+      })),
+    [piece.images, piece.title]
+  );
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const safeIndex = Math.min(activeIndex, slides.length - 1);
+  const safeIndex = slides.length > 0 ? Math.min(activeIndex, slides.length - 1) : 0;
   const activeIndexRef = useRef(safeIndex);
   activeIndexRef.current = safeIndex;
 
   const hasMultiple = slides.length > 1;
   const isFirst = safeIndex === 0;
-  const isLast = safeIndex === slides.length - 1;
+  const isLast = safeIndex >= slides.length - 1;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -67,7 +58,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
 
   const handleTrackScroll = () => {
     const el = trackRef.current;
-    if (!el || el.clientWidth === 0) return;
+    if (!el || el.clientWidth === 0 || slides.length === 0) return;
 
     const nextIndex = Math.round(el.scrollLeft / el.clientWidth);
     const clamped = Math.max(0, Math.min(slides.length - 1, nextIndex));
@@ -75,6 +66,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
   };
 
   const scrollToIndex = (targetIndex: number) => {
+    if (slides.length === 0) return;
     const clamped = Math.max(0, Math.min(slides.length - 1, targetIndex));
     const el = trackRef.current;
     if (!el) return;
@@ -109,44 +101,45 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
       ? 'aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border relative overflow-hidden flex items-center justify-center'
       : 'aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 relative overflow-hidden flex items-center justify-center';
 
-  const renderSlideContent = (slide: MediaSlide, index: number) => {
-    const isFailedImage = slide.kind === 'image' && Boolean(failedUrls[slide.src]);
+  const renderFallback = () => (
+    <div
+      className={`w-full h-full p-6 flex flex-col items-center justify-center gap-2 text-center text-gres-muted ${
+        variant === 'card' ? 'organic-card-media' : ''
+      }`}
+    >
+      <ImageOff className="w-6 h-6 opacity-60" strokeWidth={1.5} aria-hidden="true" />
+      <span className="font-serif text-sm text-gres-ink">{piece.title}</span>
+    </div>
+  );
 
-    if (slide.kind === 'image' && !isFailedImage) {
-      return (
-        <img
-          src={slide.src}
-          alt={slide.alt}
-          draggable={false}
-          referrerPolicy="no-referrer"
-          loading={variant === 'modal' || index <= safeIndex + 1 ? 'eager' : 'lazy'}
-          onError={() =>
-            setFailedUrls((prev) => ({
-              ...prev,
-              [slide.src]: true,
-            }))
-          }
-          className={`w-full h-full object-cover select-none ${
-            variant === 'card' ? 'organic-card-media' : ''
-          }`}
-        />
-      );
+  const renderSlideContent = (slide: MediaSlide, index: number) => {
+    if (failedUrls[slide.src]) {
+      return renderFallback();
     }
 
     return (
-      <div
-        className={`w-full h-full p-5 ${
+      <img
+        src={slide.src}
+        alt={slide.alt}
+        draggable={false}
+        referrerPolicy="no-referrer"
+        loading={variant === 'modal' || index <= safeIndex + 1 ? 'eager' : 'lazy'}
+        onError={() =>
+          setFailedUrls((prev) => ({
+            ...prev,
+            [slide.src]: true,
+          }))
+        }
+        className={`w-full h-full object-cover select-none ${
           variant === 'card' ? 'organic-card-media' : ''
         }`}
-      >
-        <PieceArtwork
-          type={piece.illustrationType}
-          title={piece.title}
-          view={slide.kind === 'svg' ? slide.view : 'main'}
-        />
-      </div>
+      />
     );
   };
+
+  if (slides.length === 0) {
+    return <div className={containerClassName}>{renderFallback()}</div>;
+  }
 
   if (!hasMultiple) {
     return <div className={containerClassName}>{renderSlideContent(slides[0], 0)}</div>;
@@ -163,7 +156,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
       >
         {slides.map((slide, index) => (
           <div
-            key={slide.kind === 'image' ? slide.src : `${piece.id}-${slide.view}-${index}`}
+            key={slide.src}
             className="w-full h-full shrink-0 snap-center snap-always overflow-hidden flex items-center justify-center"
           >
             {renderSlideContent(slide, index)}

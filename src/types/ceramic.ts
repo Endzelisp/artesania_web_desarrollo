@@ -2,16 +2,6 @@ export type PieceCategory = 'botanica' | 'ludica' | 'utilitaria';
 
 export type PieceFilter = 'all' | PieceCategory;
 
-export type IllustrationType =
-  | 'vase'
-  | 'mug-heart'
-  | 'cup-botanical'
-  | 'owl'
-  | 'bowl'
-  | 'mug-flower';
-
-export type ArtworkView = 'main' | 'detail' | 'side';
-
 export interface CeramicPiece {
   id: string;
   title: string;
@@ -20,14 +10,8 @@ export interface CeramicPiece {
   glaze: string;
   technique: string;
   dimensions: string;
-  accentColor: string;
   accentBgClass: string;
-  secondaryColor: string;
-  illustrationType: IllustrationType;
-  /** URLs de fotos reales (ImageKit / Supabase). Cuando existan, reemplazan al placeholder SVG. */
-  images?: string[];
-  /** Vistas de muestra para el prototipo cuando aún no hay URLs reales cargadas. */
-  previewViews?: ArtworkView[];
+  images: string[];
 }
 
 export interface FilterOption {
