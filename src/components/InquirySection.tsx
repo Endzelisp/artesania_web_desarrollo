@@ -18,6 +18,12 @@ const COUNTRY_CODES = [
   { code: '+598', label: 'Uruguay +598' },
 ] as const;
 
+const INQUIRY_TYPES: readonly InquiryType[] = ['pregunta', 'encargo-medida', 'regalo'];
+
+function isInquiryType(value: string): value is InquiryType {
+  return INQUIRY_TYPES.some((type) => type === value);
+}
+
 export function InquirySection() {
   const { inquiryMessage: message, setInquiryMessage: onMessageChange } = useStorefront();
 
@@ -293,7 +299,11 @@ export function InquirySection() {
                 <select
                   id="interestType"
                   value={interestType}
-                  onChange={(e) => setInterestType(e.target.value as InquiryType)}
+                  onChange={(e) => {
+                    if (isInquiryType(e.target.value)) {
+                      setInterestType(e.target.value);
+                    }
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-gres-surface/60 border border-gres-border text-sm text-gres-ink focus:outline-none focus:border-gres-glaze"
                 >
                   <option value="pregunta">Hacer una pregunta</option>

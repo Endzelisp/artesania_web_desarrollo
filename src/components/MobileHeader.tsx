@@ -38,10 +38,6 @@ export function MobileHeader({
   }, []);
 
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [currentPath, minimal]);
-
-  useEffect(() => {
     if (!isMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {

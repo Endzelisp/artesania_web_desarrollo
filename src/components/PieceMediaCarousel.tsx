@@ -141,7 +141,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
         onScroll={handleTrackScroll}
         aria-roledescription="carrusel"
         aria-label={`Galería de ${piece.title}`}
-        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, index) => (
           <div
