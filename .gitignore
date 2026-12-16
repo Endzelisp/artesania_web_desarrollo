@@ -1,7 +1,8 @@
 node_modules/
-build/
-dist/
+.next/
 coverage/
+next-env.d.ts
+tsconfig.tsbuildinfo
 .DS_Store
 *.log
 .env*

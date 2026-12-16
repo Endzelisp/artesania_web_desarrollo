@@ -25,7 +25,6 @@ export interface ProcessStep {
   number: string;
   title: string;
   description: string;
-  numberColorClass: string;
 }
 
 export interface GlazeSample {
@@ -37,10 +36,3 @@ export interface GlazeSample {
 }
 
 export type InquiryType = 'pregunta' | 'encargo-medida' | 'regalo';
-
-export type NavRoute =
-  | '/'
-  | '/piezas'
-  | '/nosotros'
-  | '/lista-de-deseos'
-  | '/encuentra-tu-pieza';

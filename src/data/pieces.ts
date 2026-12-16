@@ -187,28 +187,24 @@ export const PROCESS_STEPS: ProcessStep[] = [
     title: 'Pasta de Gres',
     description:
       'Seleccionamos pastas de gres ricas en minerales que, tras vitrificar, ofrecen una resistencia extraordinaria al uso cotidiano y una textura cálida al tacto en las bases sin esmaltar.',
-    numberColorClass: 'text-gres-glaze',
   },
   {
     number: '02',
     title: 'Modelado Directo',
     description:
       'Pellizco, rollos, talla e incisión directa. Los moldes solo intervienen de forma puntual para imprimir relieves o tramas sobre la superficie, jamás para dar volumen a la pieza.',
-    numberColorClass: 'text-gres-cobalt',
   },
   {
     number: '03',
     title: 'Esmaltes de Alta',
     description:
       'Formulaciones minerales que funden junto con el gres a más de 1.240 °C, creando profundidad vítrea, motas naturales y transiciones irrepetibles entre pieza y pieza.',
-    numberColorClass: 'text-gres-heart',
   },
   {
     number: '04',
     title: 'Oficio Cotidiano',
     description:
       'Exploración formal y afectiva en cada horneada: desde mini floreros silvestres hasta personajes, búhos y corazones esculpidos con humor y ternura.',
-    numberColorClass: 'text-gres-ink',
   },
 ];
 

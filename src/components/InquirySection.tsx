@@ -4,11 +4,6 @@ import { useState, type FormEvent } from 'react';
 import type { InquiryType } from '../types/ceramic';
 import { useStorefront } from './StorefrontProvider';
 
-interface InquirySectionProps {
-  message?: string;
-  onMessageChange?: (value: string) => void;
-}
-
 const COUNTRY_CODES = [
   { code: '+58', label: 'Venezuela +58' },
   { code: '+57', label: 'Colombia +57' },
@@ -23,13 +18,8 @@ const COUNTRY_CODES = [
   { code: '+598', label: 'Uruguay +598' },
 ] as const;
 
-export function InquirySection({
-  message: messageProp,
-  onMessageChange: onMessageChangeProp,
-}: InquirySectionProps = {}) {
-  const storefront = useStorefront();
-  const message = messageProp ?? storefront.inquiryMessage;
-  const onMessageChange = onMessageChangeProp ?? storefront.setInquiryMessage;
+export function InquirySection() {
+  const { inquiryMessage: message, setInquiryMessage: onMessageChange } = useStorefront();
 
   const [visitorName, setVisitorName] = useState('');
   const [preferEmail, setPreferEmail] = useState(false);

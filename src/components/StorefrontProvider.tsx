@@ -40,7 +40,6 @@ function writeWishlistToStorage(ids: string[]): void {
 
 interface StorefrontContextValue {
   favoriteIds: ReadonlySet<string>;
-  hasHydratedWishlist: boolean;
   toggleFavorite: (pieceId: string) => void;
   selectedPiece: CeramicPiece | null;
   setSelectedPiece: (piece: CeramicPiece | null) => void;
@@ -124,7 +123,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const value = useMemo<StorefrontContextValue>(
     () => ({
       favoriteIds,
-      hasHydratedWishlist,
       toggleFavorite,
       selectedPiece,
       setSelectedPiece,
@@ -137,7 +135,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }),
     [
       favoriteIds,
-      hasHydratedWishlist,
       toggleFavorite,
       selectedPiece,
       inquiryMessage,
