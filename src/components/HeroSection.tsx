@@ -46,26 +46,24 @@ export function HeroSection() {
 
         {/* Columna Visual */}
         <div className="lg:col-span-6">
-          <div className="relative bg-gres-surface border border-gres-border rounded-[1.75rem] p-5 sm:p-8 shadow-ceramic">
-            <div className="aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E2D6C3] border border-gres-border/70 relative overflow-hidden flex items-center justify-center">
-              {HERO_IMAGE_URL && !hasImageError ? (
-                <img
-                  src={HERO_IMAGE_URL}
-                  alt={HERO_PIECE?.title ?? 'Pinchos para macetas en gres'}
-                  loading="eager"
-                  referrerPolicy="no-referrer"
-                  onError={() => setHasImageError(true)}
-                  className="w-full h-full object-cover select-none"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-gres-muted">
-                  <ImageOff className="w-7 h-7 opacity-60" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="font-serif text-base text-gres-ink">
-                    {HERO_PIECE?.title ?? 'Pinchos para macetas'}
-                  </span>
-                </div>
-              )}
-            </div>
+          <div className="aspect-[4/3] w-full rounded-2xl relative overflow-hidden flex items-center justify-center hero-soft-edges">
+            {HERO_IMAGE_URL && !hasImageError ? (
+              <img
+                src={HERO_IMAGE_URL}
+                alt={HERO_PIECE?.title ?? 'Pinchos para macetas en gres'}
+                loading="eager"
+                referrerPolicy="no-referrer"
+                onError={() => setHasImageError(true)}
+                className="w-full h-full object-cover select-none"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-b from-[#EFE7DA] to-[#E2D6C3] flex flex-col items-center justify-center gap-2 p-6 text-center text-gres-muted">
+                <ImageOff className="w-7 h-7 opacity-60" strokeWidth={1.5} aria-hidden="true" />
+                <span className="font-serif text-base text-gres-ink">
+                  {HERO_PIECE?.title ?? 'Pinchos para macetas'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
