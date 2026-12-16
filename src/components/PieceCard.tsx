@@ -21,7 +21,7 @@ export function PieceCard({
   return (
     <article className="organic-card bg-gres-bg border border-gres-border overflow-hidden shadow-ceramic hover:shadow-ceramic-hover flex flex-col group">
       <div className="relative">
-        <PieceMediaCarousel piece={piece} />
+        <PieceMediaCarousel key={piece.id} piece={piece} />
         <button
           type="button"
           aria-pressed={isFavorite}

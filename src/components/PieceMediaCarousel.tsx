@@ -37,13 +37,6 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
   const isLast = safeIndex >= slides.length - 1;
 
   useEffect(() => {
-    setActiveIndex(0);
-    if (trackRef.current) {
-      trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
-    }
-  }, [piece.id]);
-
-  useEffect(() => {
     const el = trackRef.current;
     if (!el || !hasMultiple || typeof ResizeObserver === 'undefined') return;
 

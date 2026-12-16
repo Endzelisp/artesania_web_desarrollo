@@ -61,7 +61,7 @@ export function CollectionSection({
           {showFilters && (
             <div
               className="flex flex-wrap gap-2"
-              role="tablist"
+              role="group"
               aria-label="Filtrar piezas por colección"
             >
               {FILTER_OPTIONS.map((option) => {
@@ -70,8 +70,7 @@ export function CollectionSection({
                   <button
                     key={option.value}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => setActiveFilter(option.value)}
                     className={
                       isActive

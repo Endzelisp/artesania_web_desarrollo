@@ -1,16 +1,12 @@
-'use client';
-
-import { ImageOff } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { PIECES } from '../data/pieces';
+import { HeroImage } from './HeroImage';
 
 const HERO_PIECE = PIECES.find((piece) => piece.id === 'pincho_01');
 const HERO_IMAGE_URL = HERO_PIECE?.images[0] ?? '';
+const HERO_IMAGE_TITLE = HERO_PIECE?.title ?? 'Pinchos para macetas';
 
 export function HeroSection() {
-  const [hasImageError, setHasImageError] = useState(false);
-
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -46,25 +42,11 @@ export function HeroSection() {
 
         {/* Columna Visual */}
         <div className="lg:col-span-6">
-          <div className="aspect-[4/3] w-full rounded-2xl relative overflow-hidden flex items-center justify-center hero-soft-edges">
-            {HERO_IMAGE_URL && !hasImageError ? (
-              <img
-                src={HERO_IMAGE_URL}
-                alt={HERO_PIECE?.title ?? 'Pinchos para macetas en gres'}
-                loading="eager"
-                referrerPolicy="no-referrer"
-                onError={() => setHasImageError(true)}
-                className="w-full h-full object-cover select-none"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-b from-[#EFE7DA] to-[#E2D6C3] flex flex-col items-center justify-center gap-2 p-6 text-center text-gres-muted">
-                <ImageOff className="w-7 h-7 opacity-60" strokeWidth={1.5} aria-hidden="true" />
-                <span className="font-serif text-base text-gres-ink">
-                  {HERO_PIECE?.title ?? 'Pinchos para macetas'}
-                </span>
-              </div>
-            )}
-          </div>
+          <HeroImage
+            src={HERO_IMAGE_URL}
+            alt={HERO_PIECE?.title ?? 'Pinchos para macetas en gres'}
+            title={HERO_IMAGE_TITLE}
+          />
         </div>
       </div>
     </section>
