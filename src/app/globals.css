@@ -6,16 +6,21 @@
 }
 
 @theme {
-  --color-gres-bg: #FAF6F0;
-  --color-gres-surface: #F2ECE1;
-  --color-gres-elevated: #EAE1D2;
-  --color-gres-border: #E3D9C8;
-  --color-gres-ink: #24211E;
-  --color-gres-muted: #665B52;
-  --color-gres-glaze: #2F7A78;
-  --color-gres-glazeDark: #235E5C;
-  --color-gres-cobalt: #2B5B84;
-  --color-gres-heart: #C85A48;
+  /* Neutral canvas & surfaces */
+  --color-gres-bg: #FAF6F0; /* primary canvas + catalog card background */
+  --color-gres-surface: #F2ECE1; /* secondary surfaces / section containers */
+  --color-gres-elevated: #EAE1D2; /* hover background for neutral buttons */
+  --color-gres-border: #E3D9C8; /* 1px hairline borders, inputs, dividers */
+
+  /* Text */
+  --color-gres-ink: #24211E; /* body text, headings, high-contrast buttons */
+  --color-gres-muted: #665B52; /* secondary copy, descriptions, placeholders */
+
+  /* Accents */
+  --color-gres-glaze: #2F7A78; /* primary accent — CTAs, active links, focus */
+  --color-gres-glazeDark: #235E5C; /* hover of primary accent */
+  --color-gres-cobalt: #2B5B84; /* secondary accent */
+  --color-gres-heart: #C85A48; /* warm accent — alerts, kickers */
 
   --shadow-ceramic: 0 10px 30px -10px rgba(36, 33, 30, 0.08);
   --shadow-ceramic-hover: 0 18px 40px -12px rgba(36, 33, 30, 0.14);
