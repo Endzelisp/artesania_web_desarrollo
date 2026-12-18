@@ -56,7 +56,7 @@ Use **exactly two font families**:
 - **Card `h3`:** `font-serif text-xl text-gres-ink` (catalog cards also use `group-hover:text-gres-glaze organic-card-title`).
 - **Modal Title:** `font-serif text-2xl sm:text-3xl text-gres-ink`.
 - **Section Kickers / Eyebrows:** `text-xs uppercase tracking-[0.16em] font-semibold` (`text-gres-glaze`, `text-gres-heart`, or `text-gres-cobalt`).
-- **Card Category Label:** `text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold` (plain inline text—never wrap card metadata in pill badges).
+- **Card Category Label:** `text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold` — sits ABOVE the title in the catalog card (plain inline text—never wrap card metadata in pill badges).
 - **Body Copy:** `text-sm sm:text-base text-gres-muted leading-relaxed` (Hero intro: `text-base sm:text-lg max-w-xl`).
 - **Form Labels & Metadata:** `text-xs font-medium text-gres-ink` for `<label>`, `text-xs text-gres-muted` for secondary metadata.
 
@@ -78,8 +78,8 @@ Use **exactly two font families**:
 ### Border Radius & Shadow Scale
 - Highlighted section container (Inquiry): `rounded-[2rem]`.
 - Hero visual frame, Modal container, Admin login box: `rounded-[1.75rem]`.
-- Catalog cards (`.organic-card`): `1.25rem` (`20px`).
-- Inner media frames, info cards, inner form card: `rounded-2xl`.
+- Catalog cards (`.organic-card`): `1.5rem` (`24px`).
+- Catalog card photo, inner media frames, info cards, inner form card: `rounded-2xl`.
 - Inputs, selects, and alert/status boxes: `rounded-xl`.
 - Primary buttons and filter tabs: `rounded-full`.
 - Shadows (`@theme`):
@@ -115,12 +115,17 @@ All interactive buttons must include `cursor-pointer` and accessible focus state
 - Confirmation notice: `rounded-xl bg-gres-glaze/12 border border-gres-glaze/30 text-xs text-gres-ink`.
 
 ### Photography, Carousel & Fallbacks
-- **Zero Illustrations:** All hero and catalog visuals use real photographs with `aspect-[4/3]`, `object-cover select-none`, and `referrerPolicy="no-referrer"`. Do NOT add SVG illustrations or illustrated placeholders anywhere in the app.
+- **Zero Illustrations:** All hero and catalog visuals use real photographs with `object-cover select-none` and `referrerPolicy="no-referrer"`. Catalog card photos use `aspect-square`; hero and modal photos stay `aspect-[4/3]`. Do NOT add SVG illustrations or illustrated placeholders anywhere in the app.
 - **Image Error Fallback (`onError`):** Render a clean warm-gradient fallback container with `ImageOff` from `lucide-react` (`strokeWidth={1.5}`) and the piece title in `font-serif`.
 - **Piece Carousel (`PieceMediaCarousel`):**
   - Native horizontal scroll-snap track (`overflow-x-auto snap-x snap-mandatory overscroll-x-contain`, hidden scrollbar) for fluid finger-swipe navigation on mobile.
-  - Prev/next circular buttons (`w-8 h-8 rounded-full bg-gres-bg/70 backdrop-blur-xs border border-gres-border/80`) and bottom dot indicators visible on both desktop and mobile whenever `images.length > 1`.
+  - Prev/next circular buttons (`w-8 h-8 rounded-full bg-gres-bg/70 backdrop-blur-xs border border-gres-border/80`) appear only on hover or keyboard focus in the `card` variant on devices with hover; they are hidden on touch (swipe with the finger). In the `modal` variant they are always visible. Bottom dot indicators are always visible whenever `images.length > 1`.
   - Bounded navigation (no wrap-around loop): disable prev button at index `0` (`isFirst`) and next button at the final image (`isLast`) with `disabled:opacity-30`.
+
+### Catalog Card (`.organic-card`)
+- In rest state, the card has no frame or background; on `:hover` or `:focus-within` it shows `bg-gres-bg`, a `gres-border` border, and `shadow-ceramic-hover`.
+- The heart (favorite) button appears only on hover or keyboard focus on devices with hover; it is always visible on touch, and always visible when the piece is saved (`aria-pressed="true"`).
+- All hover effects live inside `@media (hover: hover)`.
 
 ### Iconography
 - Use **`lucide-react`** (`strokeWidth={1.75}` for controls, `1.5` for empty/fallback states, `aria-hidden="true"`) for standard UI icons (`ChevronLeft`, `ChevronRight`, `Eye`, `EyeOff`, `LogOut`, `ImageOff`).
@@ -140,7 +145,7 @@ Catalog card hover states share a single unified CSS clock defined on `.organic-
 ```
 
 - **Synchronized Card Elevation:**
-  - `.organic-card` transitions `transform` (`translateY(-3px)`) and `box-shadow` (`shadow-ceramic-hover`) over `420ms` using `cubic-bezier(0.33, 1, 0.68, 1)`.
+  - `.organic-card` transitions `background-color`, `border-color`, and `box-shadow` over `420ms` using `cubic-bezier(0.33, 1, 0.68, 1)`, appearing on `:hover`/`:focus-within`.
   - `.organic-card-title` transitions title color to `text-gres-glaze` using the exact same `--card-hover-duration` and `--card-hover-ease` variables.
 - **No Image Zoom on Hover:** Card and Hero images remain stationary (no `scale()` on hover).
 - **Reduced Motion Compliance:** Always respect `@media (prefers-reduced-motion: reduce)` by disabling card transitions/transforms and falling back to `behavior: 'auto'` in `scrollTo`.

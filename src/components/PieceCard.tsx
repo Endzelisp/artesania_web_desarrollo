@@ -18,7 +18,7 @@ export function PieceCard({
   onSelectPiece,
 }: PieceCardProps) {
   return (
-    <article className="organic-card bg-gres-bg border border-gres-border overflow-hidden shadow-ceramic hover:shadow-ceramic-hover flex flex-col group">
+    <article className="organic-card group flex flex-col p-2.5">
       <div className="relative">
         <PieceMediaCarousel key={piece.id} piece={piece} />
         <button
@@ -34,7 +34,7 @@ export function PieceCard({
             event.stopPropagation();
             onToggleFavorite(piece.id);
           }}
-          className={`absolute top-2 right-2 z-10 w-10 h-10 flex items-center justify-center transition-transform duration-200 cursor-pointer hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-heart/60 rounded-full ${
+          className={`piece-fav absolute top-2 right-2 z-10 w-10 h-10 flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-heart/60 rounded-full ${
             isFavorite ? 'text-gres-heart' : 'text-gres-bg/95 hover:text-gres-heart'
           }`}
         >
@@ -47,27 +47,27 @@ export function PieceCard({
         </button>
       </div>
 
-      <div className="p-5 sm:p-6 flex-1 piece-card-body">
-        <h3 className="piece-card-title font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
-          {piece.title}
-        </h3>
-        <span className="piece-card-category text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
+      <div className="px-1.5 pb-1.5 pt-3 flex-1 flex flex-col gap-1.5">
+        <span className="text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
           {piece.categoryLabel}
         </span>
-        <p className="piece-card-glaze text-xs sm:text-sm text-gres-muted line-clamp-2">
-          {piece.glaze}
-        </p>
-        <p className="piece-card-price text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
-          {piece.price} USD
-        </p>
+        <h3 className="font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
+          {piece.title}
+        </h3>
+        <p className="text-xs sm:text-sm text-gres-muted line-clamp-1">{piece.glaze}</p>
 
-        <button
-          type="button"
-          onClick={() => onSelectPiece(piece)}
-          className="piece-card-action text-xs font-semibold text-gres-ink hover:text-gres-glaze py-1.5 px-3 rounded-full bg-gres-surface border border-gres-border transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          Ver ficha
-        </button>
+        <div className="mt-auto pt-3 flex items-center justify-between gap-3">
+          <p className="text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
+            {piece.price.toFixed(2)} USD
+          </p>
+          <button
+            type="button"
+            onClick={() => onSelectPiece(piece)}
+            className="text-xs font-semibold text-gres-ink hover:text-gres-glaze py-1.5 px-3 rounded-full bg-gres-surface border border-gres-border transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+          >
+            Ver ficha
+          </button>
+        </div>
       </div>
     </article>
   );

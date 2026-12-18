@@ -94,7 +94,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
   const containerClassName =
     variant === 'modal'
       ? 'aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border relative overflow-hidden flex items-center justify-center'
-      : 'aspect-[4/3] bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border-b border-gres-border/70 relative overflow-hidden flex items-center justify-center';
+      : 'aspect-square rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] relative overflow-hidden flex items-center justify-center';
 
   const renderFallback = () => (
     <div className="w-full h-full p-6 flex flex-col items-center justify-center gap-2 text-center text-gres-muted">
@@ -158,7 +158,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
         disabled={isFirst}
         onClick={handlePrev}
         aria-label={`Foto anterior de ${piece.title}`}
-        className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-gres-bg/70 hover:bg-gres-bg/95 backdrop-blur-xs border border-gres-border/80 text-gres-ink/70 hover:text-gres-glaze disabled:opacity-30 disabled:cursor-default disabled:hover:bg-gres-bg/70 disabled:hover:text-gres-ink/70 flex items-center justify-center shadow-xs transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+        className={`absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-gres-bg/70 hover:bg-gres-bg/95 backdrop-blur-xs border border-gres-border/80 text-gres-ink/70 hover:text-gres-glaze disabled:opacity-30 disabled:cursor-default disabled:hover:bg-gres-bg/70 disabled:hover:text-gres-ink/70 flex items-center justify-center shadow-xs ${variant === 'card' ? 'piece-arrow' : 'transition-colors'} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50`}
       >
         <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
       </button>
@@ -168,7 +168,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
         disabled={isLast}
         onClick={handleNext}
         aria-label={`Siguiente foto de ${piece.title}`}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-gres-bg/70 hover:bg-gres-bg/95 backdrop-blur-xs border border-gres-border/80 text-gres-ink/70 hover:text-gres-glaze disabled:opacity-30 disabled:cursor-default disabled:hover:bg-gres-bg/70 disabled:hover:text-gres-ink/70 flex items-center justify-center shadow-xs transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+        className={`absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-gres-bg/70 hover:bg-gres-bg/95 backdrop-blur-xs border border-gres-border/80 text-gres-ink/70 hover:text-gres-glaze disabled:opacity-30 disabled:cursor-default disabled:hover:bg-gres-bg/70 disabled:hover:text-gres-ink/70 flex items-center justify-center shadow-xs ${variant === 'card' ? 'piece-arrow' : 'transition-colors'} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50`}
       >
         <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
       </button>
