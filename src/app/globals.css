@@ -7,20 +7,20 @@
 
 @theme {
   /* Neutral canvas & surfaces */
-  --color-gres-bg: #FAF6F0; /* primary canvas + catalog card background */
-  --color-gres-surface: #F2ECE1; /* secondary surfaces / section containers */
-  --color-gres-elevated: #EAE1D2; /* hover background for neutral buttons */
-  --color-gres-border: #E3D9C8; /* 1px hairline borders, inputs, dividers */
+  --color-gres-bg: #faf6f0; /* primary canvas + catalog card background */
+  --color-gres-surface: #f2ece1; /* secondary surfaces / section containers */
+  --color-gres-elevated: #eae1d2; /* hover background for neutral buttons */
+  --color-gres-border: #e3d9c8; /* 1px hairline borders, inputs, dividers */
 
   /* Text */
-  --color-gres-ink: #24211E; /* body text, headings, high-contrast buttons */
-  --color-gres-muted: #665B52; /* secondary copy, descriptions, placeholders */
+  --color-gres-ink: #24211e; /* body text, headings, high-contrast buttons */
+  --color-gres-muted: #665b52; /* secondary copy, descriptions, placeholders */
 
   /* Accents */
-  --color-gres-glaze: #2F7A78; /* primary accent — CTAs, active links, focus */
-  --color-gres-glazeDark: #235E5C; /* hover of primary accent */
-  --color-gres-cobalt: #2B5B84; /* secondary accent */
-  --color-gres-heart: #C85A48; /* warm accent — alerts, kickers */
+  --color-gres-glaze: #2f7a78; /* primary accent — CTAs, active links, focus */
+  --color-gres-glazeDark: #235e5c; /* hover of primary accent */
+  --color-gres-cobalt: #2b5b84; /* secondary accent */
+  --color-gres-heart: #c85a48; /* warm accent — alerts, kickers */
 
   --shadow-ceramic: 0 10px 30px -10px rgba(36, 33, 30, 0.08);
   --shadow-ceramic-hover: 0 18px 40px -12px rgba(36, 33, 30, 0.14);
@@ -28,13 +28,15 @@
 
 @layer base {
   body {
-    background-color: #FAF6F0;
-    color: #24211E;
+    background-color: #faf6f0;
+    color: #24211e;
     background-image:
       radial-gradient(rgba(102, 91, 82, 0.055) 1px, transparent 0),
       radial-gradient(rgba(47, 122, 120, 0.035) 1px, transparent 0);
     background-size: 36px 36px;
-    background-position: 0 0, 18px 18px;
+    background-position:
+      0 0,
+      18px 18px;
   }
 }
 
@@ -69,7 +71,7 @@
 
 @media (hover: hover) {
   .organic-card:hover,
-  .organic-card:focus-within {
+  .organic-card:has(:focus-visible) {
     background-color: var(--color-gres-bg);
     border-color: var(--color-gres-border);
     box-shadow: var(--shadow-ceramic-hover);
@@ -81,9 +83,9 @@
   }
 
   .organic-card:hover .piece-fav,
-  .organic-card:focus-within .piece-fav,
+  .organic-card:has(:focus-visible) .piece-fav,
   .organic-card:hover .piece-arrow,
-  .organic-card:focus-within .piece-arrow {
+  .organic-card:has(:focus-visible) .piece-arrow {
     opacity: 1;
   }
 }
@@ -105,11 +107,35 @@
 
 .hero-soft-edges {
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%);
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    );
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%);
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    );
   mask-composite: intersect;
 }
