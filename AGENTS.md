@@ -16,30 +16,34 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+# Workflow Rules (highest priority — override anything above or below)
+
+- **Edit files only.** Do NOT run any shell command: no npm, npx, node, lint, build, scans, scripts, installs, or permission/ACL repairs. The user runs all verification manually.
+- **Never use Git in any form** (status, diff, add, commit, branch, checkout, stash, push, etc.). Git belongs exclusively to the user.
+- If a task seems to require a command, name the command in the final report and stop. Do not run it. This includes any upgrade command suggested by the Next.js reminders above.
+- Do not edit `package.json`, `package-lock.json`, `skills-lock.json`, `tsconfig.json`, or config files unless the task explicitly says so.
+- Keep diffs atomic and strictly scoped to the requested task. No drive-by refactors.
+- Final report: list the files changed and what changed, max 10 lines. No filler or lengthy explanations.
+
 # React & Next.js Project Standard
 
 ## Stack & Architecture
 - **Framework:** Next.js 16 (App Router strictly inside `src/app/`) + React 19 + strict TypeScript.
-- **Package Manager:** `npm` strictly (`package-lock.json`). Do NOT use Bun, Yarn, pnpm, or Vite.
+- **Package manager:** `npm` only (`package-lock.json`). Never suggest Bun, Yarn, pnpm, or Vite.
 - **Data:** Server Components by default for reads; Server Actions / Route Handlers for mutations.
-- **UI & Styling:** Tailwind CSS v4 + modern native CSS / browser APIs over third-party JS libraries (follow `style_guide.md` when applicable).
+- **UI & styling:** Tailwind CSS v4 + modern native CSS / browser APIs over third-party JS libraries. Follow `style_guide.md` before creating or changing any style.
 
 ## Critical Rules (Non-negotiable)
-1. **Minimize `'use client'`:** Push interactivity down to leaf nodes in the component tree.
-2. **Zero waterfalls:** Use `Promise.all()` for independent fetches and `<Suspense>` for streaming.
-3. **No `useEffect` for data fetching or derived state:** Compute values during render or fetch on the server.
-4. **No `any`:** Strictly type props, data responses, and Server Action payloads.
-5. **Token-efficient output:** Deliver clean, production-ready code directly. Skip conversational filler and lengthy explanations unless asked.
+1. **Minimize `'use client'`:** push interactivity down to leaf nodes in the component tree.
+2. **Zero waterfalls:** use `Promise.all()` for independent fetches and `<Suspense>` for streaming.
+3. **No `useEffect` for data fetching or derived state:** compute values during render or fetch on the server.
+4. **No `any`:** strictly type props, data responses, and Server Action payloads.
 
-## On-Demand Skills (Load only when relevant)
-- **Creating/refactoring Next.js components, hooks, or data fetching:**
-  Read `.agents/skills/vercel-react-best-practices/SKILL.md` and enforce `CRITICAL` and `HIGH` rules.
-- **Designing reusable components or complex UI systems:**
-  Read `.agents/skills/vercel-composition-patterns/SKILL.md` before defining component props.
-- **Implementing modals, animations, layouts, scroll, or browser APIs:**
-  Run `npx modern-web-guidance@latest search "<topic>"` to prefer native Baseline web APIs over custom JS.
+## Language
+- Code, identifiers, comments, and reports: English.
+- All user-visible copy, `aria-label`s, validation messages, and metadata: natural, warm Spanish (see `style_guide.md`).
 
-## Verification & Workflow
-- Run `npx modern-web-guidance@latest legacy-scan src/` before finishing tasks that modify CSS or browser APIs.
-- Run `npm run lint` to ensure zero TypeScript errors before completing a task.
-- Keep diffs atomic and strictly scoped to the requested task.
+## On-Demand Skills (read only when relevant)
+- Creating/refactoring Next.js components, hooks, or data fetching: read `.agents/skills/vercel-react-best-practices/SKILL.md` and enforce its `CRITICAL` and `HIGH` rules.
+- Designing reusable components or complex UI systems: read `.agents/skills/vercel-composition-patterns/SKILL.md` before defining component props.
+- Modals, animations, layouts, scroll, or browser APIs: read `.agents/skills/modern-web-guidance/SKILL.md` and prefer native Baseline web APIs over custom JS. Do not run its CLI; if a search would help, ask the user to run it and paste the result.
