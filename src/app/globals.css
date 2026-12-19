@@ -57,7 +57,7 @@
 .piece-fav {
   transition:
     opacity var(--card-hover-duration) var(--card-hover-ease),
-    transform 200ms ease;
+    scale 200ms ease;
 }
 
 .piece-arrow {
