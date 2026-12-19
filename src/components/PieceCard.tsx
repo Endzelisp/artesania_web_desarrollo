@@ -18,7 +18,7 @@ export function PieceCard({
   onSelectPiece,
 }: PieceCardProps) {
   return (
-    <article className="organic-card group flex flex-col p-2.5">
+    <article className="organic-card group flex flex-col p-1.5">
       <div className="relative">
         <PieceMediaCarousel key={piece.id} piece={piece} />
         <button
