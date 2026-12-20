@@ -1,12 +1,14 @@
 import Link from 'next/link';
-import { PIECES } from '../data/pieces';
+import type { CeramicPiece } from '../types/ceramic';
 import { HeroImage } from './HeroImage';
 
-const HERO_PIECE = PIECES.find((piece) => piece.id === 'pincho_01');
-const HERO_IMAGE_URL = HERO_PIECE?.images[0] ?? '';
-const HERO_IMAGE_TITLE = HERO_PIECE?.title ?? 'Pinchos para macetas';
+interface HeroSectionProps {
+  piece: CeramicPiece | null;
+}
 
-export function HeroSection() {
+export function HeroSection({ piece }: HeroSectionProps) {
+  const imageUrl = piece?.images[0]?.url ?? '';
+
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -43,9 +45,9 @@ export function HeroSection() {
         {/* Columna Visual */}
         <div className="lg:col-span-6">
           <HeroImage
-            src={HERO_IMAGE_URL}
-            alt={HERO_PIECE?.title ?? 'Pinchos para macetas en gres'}
-            title={HERO_IMAGE_TITLE}
+            src={imageUrl}
+            alt={piece?.title ?? 'Pinchos para macetas en gres'}
+            title={piece?.title ?? 'Pinchos para macetas'}
           />
         </div>
       </div>

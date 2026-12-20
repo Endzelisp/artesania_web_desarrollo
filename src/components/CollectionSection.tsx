@@ -1,17 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { FILTER_OPTIONS, PIECES } from '../data/pieces';
-import type { PieceFilter } from '../types/ceramic';
+import { FILTER_OPTIONS } from '../data/pieces';
+import type { CeramicPiece, PieceFilter } from '../types/ceramic';
 import { PieceCard } from './PieceCard';
 import { useStorefront } from './StorefrontProvider';
 
 interface CollectionSectionProps {
+  pieces: CeramicPiece[];
   showFilters?: boolean;
   isStandalonePage?: boolean;
 }
 
 export function CollectionSection({
+  pieces,
   showFilters = false,
   isStandalonePage = false,
 }: CollectionSectionProps) {
@@ -22,10 +24,10 @@ export function CollectionSection({
 
   const filteredPieces = useMemo(() => {
     if (!showFilters || activeFilter === 'all') {
-      return PIECES;
+      return pieces;
     }
-    return PIECES.filter((piece) => piece.category === activeFilter);
-  }, [activeFilter, showFilters]);
+    return pieces.filter((piece) => piece.tags.includes(activeFilter));
+  }, [activeFilter, showFilters, pieces]);
 
   return (
     <section

@@ -93,31 +93,18 @@ export function PieceModal() {
           </button>
 
           <div className="space-y-4">
-            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
-              <span className={`w-2 h-2 rounded-full ${piece.accentBgClass}`} aria-hidden="true" />
-              {piece.categoryLabel}
-            </span>
-
             <h3 id="modalTitle" className="font-serif text-2xl sm:text-3xl text-gres-ink pr-8">
               {piece.title}
             </h3>
 
             <PieceMediaCarousel key={piece.id} piece={piece} variant="modal" />
 
-            <dl className="space-y-2.5 text-sm pt-1">
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2 border-b border-gres-border/70">
-                <dt className="text-gres-muted">Esmalte &amp; materia</dt>
-                <dd className="font-medium text-gres-ink sm:text-right">{piece.glaze}</dd>
-              </div>
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2 border-b border-gres-border/70">
-                <dt className="text-gres-muted">Medidas aproximadas</dt>
-                <dd className="font-medium text-gres-ink sm:text-right">{piece.dimensions}</dd>
-              </div>
-              <div className="pt-1">
-                <dt className="text-gres-muted mb-1">Proceso manual</dt>
-                <dd className="text-gres-ink leading-relaxed">{piece.technique}</dd>
-              </div>
-            </dl>
+            {piece.description && (
+              <p className="text-sm text-gres-ink leading-relaxed">{piece.description}</p>
+            )}
+            {piece.dimensions && (
+              <p className="text-sm text-gres-muted">Medidas aproximadas: {piece.dimensions}</p>
+            )}
 
             <div className="pt-3 flex flex-wrap gap-3">
               <button

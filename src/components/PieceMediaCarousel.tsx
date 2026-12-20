@@ -17,11 +17,11 @@ interface MediaSlide {
 export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarouselProps) {
   const slides = useMemo<MediaSlide[]>(
     () =>
-      piece.images.map((src, index) => ({
-        src,
-        alt: `${piece.title} — foto ${index + 1}`,
+      piece.images.map((image) => ({
+        src: image.url,
+        alt: image.alt,
       })),
-    [piece.images, piece.title]
+    [piece.images]
   );
 
   const [activeIndex, setActiveIndex] = useState(0);

@@ -48,13 +48,12 @@ export function PieceCard({
       </div>
 
       <div className="px-1.5 pb-1.5 pt-3 flex-1 flex flex-col gap-1.5">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-gres-glaze font-semibold">
-          {piece.categoryLabel}
-        </span>
         <h3 className="font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
           {piece.title}
         </h3>
-        <p className="text-xs sm:text-sm text-gres-muted line-clamp-1">{piece.glaze}</p>
+        {piece.description && (
+          <p className="text-xs sm:text-sm text-gres-muted line-clamp-1">{piece.description}</p>
+        )}
 
         <div className="mt-auto pt-3 flex items-center justify-between gap-3">
           <p className="text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
