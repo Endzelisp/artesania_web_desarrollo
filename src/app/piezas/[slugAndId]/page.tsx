@@ -73,7 +73,7 @@ export default async function PieceDetailPage({ params }: PageProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div className="lg:col-span-7">
-          <PieceMediaCarousel piece={piece} variant="modal" />
+          <PieceMediaCarousel piece={piece} variant="detail" />
         </div>
         <div className="lg:col-span-5 space-y-5">
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-gres-ink leading-tight">

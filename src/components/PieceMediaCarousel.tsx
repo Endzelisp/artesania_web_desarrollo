@@ -6,7 +6,7 @@ import type { CeramicPiece } from '../types/ceramic';
 
 interface PieceMediaCarouselProps {
   piece: CeramicPiece;
-  variant?: 'card' | 'modal';
+  variant?: 'card' | 'detail';
 }
 
 interface MediaSlide {
@@ -92,7 +92,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
   };
 
   const containerClassName =
-    variant === 'modal'
+    variant === 'detail'
       ? 'aspect-[4/3] w-full rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] border border-gres-border relative overflow-hidden flex items-center justify-center'
       : 'aspect-square rounded-2xl bg-gradient-to-b from-[#EFE7DA] to-[#E5D9C5] relative overflow-hidden flex items-center justify-center';
 
@@ -114,7 +114,7 @@ export function PieceMediaCarousel({ piece, variant = 'card' }: PieceMediaCarous
         alt={slide.alt}
         draggable={false}
         referrerPolicy="no-referrer"
-        loading={variant === 'modal' || index <= safeIndex + 1 ? 'eager' : 'lazy'}
+        loading={variant === 'detail' || index <= safeIndex + 1 ? 'eager' : 'lazy'}
         onError={() =>
           setFailedUrls((prev) => ({
             ...prev,

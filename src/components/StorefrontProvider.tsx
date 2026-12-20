@@ -41,8 +41,6 @@ function writeWishlistToStorage(ids: string[]): void {
 interface StorefrontContextValue {
   favoriteIds: ReadonlySet<string>;
   toggleFavorite: (pieceId: string) => void;
-  selectedPiece: CeramicPiece | null;
-  setSelectedPiece: (piece: CeramicPiece | null) => void;
   inquiryMessage: string;
   setInquiryMessage: (value: string) => void;
   inquirePiece: (piece: CeramicPiece) => void;
@@ -59,7 +57,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
 
   const [favoriteIdList, setFavoriteIdList] = useState<string[]>([]);
   const [hasHydratedWishlist, setHasHydratedWishlist] = useState(false);
-  const [selectedPiece, setSelectedPiece] = useState<CeramicPiece | null>(null);
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
@@ -93,7 +90,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const inquirePiece = useCallback(
     (piece: CeramicPiece) => {
       setInquiryMessage(`Hola, me interesa consultar por "${piece.title}".`);
-      setSelectedPiece(null);
 
       if (pathname === '/') {
         const prefersReducedMotion =
@@ -124,8 +120,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     () => ({
       favoriteIds,
       toggleFavorite,
-      selectedPiece,
-      setSelectedPiece,
       inquiryMessage,
       setInquiryMessage,
       inquirePiece,
@@ -136,7 +130,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     [
       favoriteIds,
       toggleFavorite,
-      selectedPiece,
       inquiryMessage,
       inquirePiece,
       isAdminAuthenticated,

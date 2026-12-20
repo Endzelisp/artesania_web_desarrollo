@@ -3,7 +3,6 @@ import { Lora, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
-import { PieceModal } from '../components/PieceModal';
 import { StorefrontProvider } from '../components/StorefrontProvider';
 import './globals.css';
 
@@ -52,7 +51,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {children}
             </main>
             <Footer />
-            <PieceModal />
           </div>
         </StorefrontProvider>
       </body>
