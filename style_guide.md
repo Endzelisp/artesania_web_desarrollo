@@ -20,12 +20,21 @@ patrones de un componente existente como referencia.
 ## Tarjetas de catálogo (`.organic-card`)
 
 - Sin borde ni fondo en reposo; al `:hover`/`:focus-within` (solo dentro de `@media (hover: hover)`) aparecen `bg-gres-bg`, borde `gres-border` y `shadow-ceramic-hover`.
-- Corazón y flechas del carrusel visibles solo con hover/foco en dispositivos con hover (siempre visibles en táctil; el corazón siempre si está guardada). En el modal, flechas siempre visibles.
-- Foto de carta `aspect-square`; hero y modal `aspect-[4/3]`. Cero zoom (`scale`) de fotos al hover.
+- La carta NO es clicable en su totalidad. La imagen solo sirve para explorar la galería (nunca navega) y el único enlace al detalle (`/piezas/[slugAndId]`) es el título, con un icono `ArrowUpRight` decorativo (`aria-hidden`) a su derecha dentro del mismo `Link`. Un solo enlace por destino: nada de enlaces duplicados dentro de la carta.
+- El color del título cambia solo cuando el propio enlace recibe hover o foco, no cuando se pasa el mouse por la carta.
+- Orden del cuerpo: título, descripción breve (opcional, máx. 2 líneas), medidas (opcional) y precio. Sin etiquetas visibles: las `tags` son datos para filtros y búsqueda, y no se muestran en la carta.
+- Corazón y flechas del carrusel visibles solo con hover/foco en dispositivos con hover (siempre visibles en táctil; el corazón siempre si está guardada). En la ficha de pieza, las flechas siempre visibles.
+- Foto de carta `aspect-square`; hero y ficha de pieza `aspect-[4/3]`. Cero zoom (`scale`) de fotos al hover.
+
+## Ficha de pieza (`/piezas/[slugAndId]`)
+
+- Página propia, no modal. Galería a la izquierda (`aspect-[4/3]`); a la derecha, título (`h1`, serif), precio y, solo si existen, descripción y medidas; después el botón "Consultar por esta pieza". Enlace "Volver a las piezas" arriba.
+- Los datos opcionales que faltan no se renderizan: sin "N/A" ni textos inventados en producción.
 
 ## Iconografía
 
 - `lucide-react` para iconos de UI; SVG inline reservado solo para marca del header, sociales del footer e iconos de campos de formulario.
+- Los iconos decorativos llevan `aria-hidden="true"`.
 
 ## Prohibiciones
 
@@ -33,3 +42,5 @@ patrones de un componente existente como referencia.
 - Cero pill badges para metadatos (etiquetas en texto plano).
 - Cero bordes de acento izquierdo (`border-l-4`).
 - Cero CSS fuera de `src/app/globals.css`.
+- Cero modales para la ficha de pieza: es una ruta propia.
+- Cero enlaces duplicados al mismo destino dentro de una carta.
