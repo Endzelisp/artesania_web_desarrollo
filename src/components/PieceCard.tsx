@@ -52,12 +52,17 @@ export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProp
       </div>
 
       <div className="px-1.5 pb-1.5 pt-3 flex-1 flex flex-col gap-1.5">
-        <h3 className="font-serif text-xl text-gres-ink leading-snug line-clamp-2">
+        <h3 className="font-serif text-xl text-gres-ink leading-snug">
           <Link
             href={href}
-            className="organic-card-title rounded-sm hover:text-gres-glaze focus-visible:outline-none focus-visible:text-gres-glaze focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            className="organic-card-title flex items-start gap-2 py-1 -my-1 rounded-sm hover:text-gres-glaze focus-visible:outline-none focus-visible:text-gres-glaze focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
           >
-            {piece.title}
+            <span className="min-w-0 line-clamp-2">{piece.title}</span>
+            <ArrowUpRight
+              className="w-4 h-4 mt-1.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </Link>
         </h3>
         {piece.description && (
@@ -65,20 +70,9 @@ export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProp
         )}
         {dimensions && <p className="text-xs text-gres-muted">{dimensions}</p>}
 
-        <div className="mt-auto pt-2 flex items-center justify-between gap-3">
-          <p className="text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
-            {piece.price.toFixed(2)} USD
-          </p>
-          <Link
-            href={href}
-            aria-hidden="true"
-            tabIndex={-1}
-            title="Ver detalles"
-            className="min-w-[44px] min-h-[44px] rounded-full bg-gres-surface/80 border border-gres-border text-gres-ink hover:text-gres-glaze hover:bg-gres-elevated flex items-center justify-center transition-colors shrink-0"
-          >
-            <ArrowUpRight className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-        </div>
+        <p className="mt-auto pt-2 text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
+          {piece.price.toFixed(2)} USD
+        </p>
       </div>
     </article>
   );
