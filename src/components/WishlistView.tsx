@@ -7,7 +7,7 @@ import { useStorefront } from './StorefrontProvider';
 import type { CeramicPiece } from '../types/ceramic';
 
 export function WishlistView({ pieces }: { pieces: CeramicPiece[] }) {
-  const { favoriteIds, toggleFavorite, setSelectedPiece } = useStorefront();
+  const { favoriteIds, toggleFavorite } = useStorefront();
 
   const savedPieces = useMemo(
     () => pieces.filter((piece) => favoriteIds.has(piece.id)),
@@ -40,7 +40,6 @@ export function WishlistView({ pieces }: { pieces: CeramicPiece[] }) {
               piece={piece}
               isFavorite={favoriteIds.has(piece.id)}
               onToggleFavorite={toggleFavorite}
-              onSelectPiece={setSelectedPiece}
             />
           ))}
         </div>

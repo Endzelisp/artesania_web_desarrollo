@@ -1,24 +1,28 @@
 'use client';
 
-import { Heart } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Heart } from 'lucide-react';
+import { buildPieceHref } from '../lib/piece-url';
 import type { CeramicPiece } from '../types/ceramic';
 import { PieceMediaCarousel } from './PieceMediaCarousel';
+
+// TODO: remove when piece.dimensions comes from the database. Shown only in development
+// to preview the layout.
+const DEV_PLACEHOLDER_DIMENSIONS = '10 cm × 10 cm';
 
 interface PieceCardProps {
   piece: CeramicPiece;
   isFavorite: boolean;
   onToggleFavorite: (pieceId: string) => void;
-  onSelectPiece: (piece: CeramicPiece) => void;
 }
 
-export function PieceCard({
-  piece,
-  isFavorite,
-  onToggleFavorite,
-  onSelectPiece,
-}: PieceCardProps) {
+export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProps) {
+  const href = buildPieceHref(piece);
+  const dimensions =
+    piece.dimensions ?? (process.env.NODE_ENV === 'development' ? DEV_PLACEHOLDER_DIMENSIONS : null);
+
   return (
-    <article className="organic-card group flex flex-col p-1.5">
+    <article className="organic-card flex flex-col p-1.5">
       <div className="relative">
         <PieceMediaCarousel key={piece.id} piece={piece} />
         <button
@@ -48,24 +52,32 @@ export function PieceCard({
       </div>
 
       <div className="px-1.5 pb-1.5 pt-3 flex-1 flex flex-col gap-1.5">
-        <h3 className="font-serif text-xl text-gres-ink group-hover:text-gres-glaze organic-card-title">
-          {piece.title}
+        <h3 className="font-serif text-xl text-gres-ink leading-snug line-clamp-2">
+          <Link
+            href={href}
+            className="organic-card-title rounded-sm hover:text-gres-glaze focus-visible:outline-none focus-visible:text-gres-glaze focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+          >
+            {piece.title}
+          </Link>
         </h3>
         {piece.description && (
-          <p className="text-xs sm:text-sm text-gres-muted line-clamp-1">{piece.description}</p>
+          <p className="text-xs sm:text-sm text-gres-muted line-clamp-2">{piece.description}</p>
         )}
+        {dimensions && <p className="text-xs text-gres-muted">{dimensions}</p>}
 
-        <div className="mt-auto pt-3 flex items-center justify-between gap-3">
+        <div className="mt-auto pt-2 flex items-center justify-between gap-3">
           <p className="text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
             {piece.price.toFixed(2)} USD
           </p>
-          <button
-            type="button"
-            onClick={() => onSelectPiece(piece)}
-            className="text-xs font-semibold text-gres-ink hover:text-gres-glaze py-1.5 px-3 rounded-full bg-gres-surface border border-gres-border transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+          <Link
+            href={href}
+            aria-hidden="true"
+            tabIndex={-1}
+            title="Ver detalles"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-gres-surface/80 border border-gres-border text-gres-ink hover:text-gres-glaze hover:bg-gres-elevated flex items-center justify-center transition-colors shrink-0"
           >
-            Ver ficha
-          </button>
+            <ArrowUpRight className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </article>

@@ -17,8 +17,7 @@ export function CollectionSection({
   showFilters = false,
   isStandalonePage = false,
 }: CollectionSectionProps) {
-  const { setSelectedPiece: onSelectPiece, favoriteIds, toggleFavorite: onToggleFavorite } =
-    useStorefront();
+  const { favoriteIds, toggleFavorite: onToggleFavorite } = useStorefront();
 
   const [activeFilter, setActiveFilter] = useState<PieceFilter>('all');
 
@@ -96,7 +95,6 @@ export function CollectionSection({
               piece={piece}
               isFavorite={favoriteIds.has(piece.id)}
               onToggleFavorite={onToggleFavorite}
-              onSelectPiece={onSelectPiece}
             />
           ))}
         </div>
