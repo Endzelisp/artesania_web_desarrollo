@@ -1,5 +1,5 @@
 import { MOCK_PIECE_ROWS } from '../data/mock-piece-rows';
-import type { CeramicPiece, PieceImage } from '../types/ceramic';
+import type { CeramicPiece, FilterTag, PieceImage } from '../types/ceramic';
 import type { PieceRow } from '../types/piece-row';
 
 const SHORT_ID_PATTERN = /^[a-z0-9]{6}$/;
@@ -25,9 +25,16 @@ function toPiece(row: PieceRow): CeramicPiece {
   };
 }
 
-export async function getPublishedPieces(): Promise<CeramicPiece[]> {
+export async function getPublishedPieces(
+  options: { tag?: FilterTag } = {}
+): Promise<CeramicPiece[]> {
   // MOCK: replace with a Supabase query (status = 'published', order by created_at desc).
-  return MOCK_PIECE_ROWS.filter((row) => row.status === 'published')
+  // MOCK: with Supabase use .contains('tags', [tag]) when a tag is given.
+  const { tag } = options;
+
+  return MOCK_PIECE_ROWS.filter(
+    (row) => row.status === 'published' && (!tag || row.tags.includes(tag))
+  )
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .map(toPiece);
 }

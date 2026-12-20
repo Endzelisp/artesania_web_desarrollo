@@ -1,32 +1,26 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { FILTER_OPTIONS } from '../data/pieces';
+import { buildPiezasHref } from '../lib/piece-filter';
 import type { CeramicPiece, PieceFilter } from '../types/ceramic';
 import { PieceCard } from './PieceCard';
 import { useStorefront } from './StorefrontProvider';
 
 interface CollectionSectionProps {
   pieces: CeramicPiece[];
+  activeFilter?: PieceFilter;
   showFilters?: boolean;
   isStandalonePage?: boolean;
 }
 
 export function CollectionSection({
   pieces,
+  activeFilter = 'all',
   showFilters = false,
   isStandalonePage = false,
 }: CollectionSectionProps) {
   const { favoriteIds, toggleFavorite: onToggleFavorite } = useStorefront();
-
-  const [activeFilter, setActiveFilter] = useState<PieceFilter>('all');
-
-  const filteredPieces = useMemo(() => {
-    if (!showFilters || activeFilter === 'all') {
-      return pieces;
-    }
-    return pieces.filter((piece) => piece.tags.includes(activeFilter));
-  }, [activeFilter, showFilters, pieces]);
 
   return (
     <section
@@ -60,36 +54,33 @@ export function CollectionSection({
           </div>
 
           {showFilters && (
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-label="Filtrar piezas por colección"
-            >
+            <nav className="flex flex-wrap gap-2" aria-label="Filtrar piezas por colección">
               {FILTER_OPTIONS.map((option) => {
                 const isActive = activeFilter === option.value;
                 return (
-                  <button
+                  <Link
                     key={option.value}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActiveFilter(option.value)}
+                    href={buildPiezasHref(option.value)}
+                    replace
+                    scroll={false}
+                    aria-current={isActive ? 'true' : undefined}
                     className={
                       isActive
-                        ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-ink text-gres-bg transition-colors cursor-pointer'
-                        : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-bg border border-gres-border text-gres-muted hover:text-gres-ink transition-colors cursor-pointer'
+                        ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-ink text-gres-bg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50'
+                        : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-gres-bg border border-gres-border text-gres-muted hover:text-gres-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50'
                     }
                   >
                     {option.label}
-                  </button>
+                  </Link>
                 );
               })}
-            </div>
+            </nav>
           )}
         </div>
 
         {/* Grid de Piezas */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredPieces.map((piece) => (
+          {pieces.map((piece) => (
             <PieceCard
               key={piece.id}
               piece={piece}
