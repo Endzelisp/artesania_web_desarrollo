@@ -1,0 +1,92 @@
+'use client';
+
+import { MoreHorizontal, Trash2 } from 'lucide-react';
+import { useId, useState } from 'react';
+
+interface RowActionsMenuProps {
+  pieceTitle: string;
+}
+
+const MENU_ITEM_CLASS =
+  'w-full flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-left text-sm font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2';
+
+export function RowActionsMenu({ pieceTitle }: RowActionsMenuProps) {
+  const rawId = useId();
+  const menuId = `acciones-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const anchorName = `--${menuId}`;
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={menuId}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={`Acciones de ${pieceTitle}`}
+        style={{ anchorName }}
+        className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-gres-muted hover:text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+      >
+        <MoreHorizontal className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+      </button>
+
+      <div
+        id={menuId}
+        popover="auto"
+        role="menu"
+        aria-label={`Acciones de ${pieceTitle}`}
+        onToggle={(event) => setOpen(event.newState === 'open')}
+        style={{
+          positionAnchor: anchorName,
+          positionArea: 'block-end inline-end',
+          positionTryFallbacks: 'flip-block, flip-inline',
+          inset: 'auto',
+          margin: 0,
+        }}
+        className="w-56 overflow-hidden rounded-xl bg-gres-surface border border-gres-border shadow-ceramic p-1.5"
+      >
+        <button
+          type="button"
+          role="menuitem"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50`}
+        >
+          Editar
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50`}
+        >
+          Actualizar precio
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50`}
+        >
+          Actualizar cantidad
+        </button>
+
+        <div role="separator" className="my-1.5 h-px bg-gres-border" />
+
+        <button
+          type="button"
+          role="menuitem"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          className={`${MENU_ITEM_CLASS} text-gres-heart hover:bg-gres-heart/10 focus-visible:ring-gres-heart/50`}
+        >
+          <Trash2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          Eliminar
+        </button>
+      </div>
+    </>
+  );
+}

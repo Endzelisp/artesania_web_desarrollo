@@ -1,4 +1,5 @@
-import { Image as ImageIcon, MoreHorizontal, Plus } from 'lucide-react';
+import { Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
+import { RowActionsMenu } from '../../components/RowActionsMenu';
 import { getPublishedPieces } from '../../lib/pieces';
 import type { CeramicPiece } from '../../types/ceramic';
 
@@ -44,6 +45,15 @@ export default async function AdminRoutePage() {
           <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Nueva Publicación</span>
         </button>
+
+        <button
+          type="button"
+          aria-label="Eliminar piezas seleccionadas"
+          title="Eliminar piezas seleccionadas"
+          className="ml-auto inline-flex items-center justify-center w-11 h-11 rounded-full text-gres-heart hover:bg-gres-heart/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-heart/50"
+        >
+          <Trash2 className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
       </nav>
 
       <section
@@ -58,7 +68,7 @@ export default async function AdminRoutePage() {
           </div>
         ) : (
           <div className="flex-1 min-h-0 overflow-auto max-h-[65vh]">
-            <table className="w-full min-w-[976px] border-separate border-spacing-0 table-fixed text-sm">
+            <table className="w-full min-w-[984px] border-separate border-spacing-0 table-fixed text-sm">
               <thead>
                 <tr>
                   <th
@@ -99,7 +109,7 @@ export default async function AdminRoutePage() {
                   </th>
                   <th
                     scope="col"
-                    className="w-12 sticky top-0 z-10 bg-gres-surface px-4 py-3 border-b border-gres-border text-right"
+                    className="w-14 sticky top-0 z-10 bg-gres-surface px-4 py-3 border-b border-gres-border text-right"
                   >
                     <span className="sr-only">Acciones</span>
                   </th>
@@ -144,18 +154,8 @@ export default async function AdminRoutePage() {
                       <td className={`px-4 align-middle text-gres-ink tabular-nums ${cellBorder}`}>
                         {piece.price.toFixed(2)} USD
                       </td>
-                      <td className={`px-4 align-middle text-right ${cellBorder}`}>
-                        <button
-                          type="button"
-                          aria-label={`Acciones de ${piece.title}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gres-muted hover:text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
-                        >
-                          <MoreHorizontal
-                            className="w-5 h-5"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        </button>
+                      <td className={`px-0 align-middle text-center ${cellBorder}`}>
+                        <RowActionsMenu pieceTitle={piece.title} />
                       </td>
                     </tr>
                   );
