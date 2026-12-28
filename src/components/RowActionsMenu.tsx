@@ -39,8 +39,8 @@ export function RowActionsMenu({ pieceTitle }: RowActionsMenuProps) {
         onToggle={(event) => setOpen(event.newState === 'open')}
         style={{
           positionAnchor: anchorName,
-          positionArea: 'block-end inline-end',
-          positionTryFallbacks: 'flip-block, flip-inline',
+          positionArea: 'block-end span-inline-start',
+          positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
           inset: 'auto',
           margin: 0,
         }}
