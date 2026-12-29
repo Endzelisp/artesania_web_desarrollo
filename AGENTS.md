@@ -24,6 +24,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Do not edit `package.json`, `package-lock.json`, `skills-lock.json`, `tsconfig.json`, or config files unless the task explicitly says so.
 - Keep diffs atomic and strictly scoped to the requested task. No drive-by refactors.
 - Final report: list the files changed and what changed, max 10 lines. No filler or lengthy explanations.
+- **Never change the database yourself.** No Supabase CLI and no Supabase MCP, even if a skill suggests it. Write SQL to files under `supabase/`; the user reviews and runs it. These rules override the Supabase skills.
+- Never read, print or edit `.env.local`. Document variable names (no values) in `.env.example`.
 
 # React & Next.js Project Standard
 
@@ -47,3 +49,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Creating/refactoring Next.js components, hooks, or data fetching: read `.agents/skills/vercel-react-best-practices/SKILL.md` and enforce its `CRITICAL` and `HIGH` rules.
 - Designing reusable components or complex UI systems: read `.agents/skills/vercel-composition-patterns/SKILL.md` before defining component props.
 - Modals, animations, layouts, scroll, or browser APIs: read `.agents/skills/modern-web-guidance/SKILL.md` and prefer native Baseline web APIs over custom JS. Do not run its CLI; if a search would help, ask the user to run it and paste the result.
+- Supabase client, Auth, keys or RLS: read `.agents/skills/supabase/SKILL.md`.
+- Schema, SQL, indexes or queries: read `.agents/skills/supabase-postgres-best-practices/SKILL.md`.
