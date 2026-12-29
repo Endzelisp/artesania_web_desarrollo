@@ -1,6 +1,11 @@
 import { CollectionSection } from '../../components/CollectionSection';
-import { FILTER_SEARCH_PARAM, parsePieceFilter } from '../../lib/piece-filter';
-import { getPublishedPieces } from '../../lib/pieces';
+import {
+  ALL_PIECES_FILTER,
+  buildFilterOptions,
+  FILTER_SEARCH_PARAM,
+  parsePieceFilter,
+} from '../../lib/piece-filter';
+import { getCatalogPieces, getAllTags } from '../../lib/pieces';
 
 export default async function PiezasRoutePage({
   searchParams,
@@ -8,14 +13,18 @@ export default async function PiezasRoutePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const rawFilter = params[FILTER_SEARCH_PARAM];
-  const activeFilter = parsePieceFilter(rawFilter);
-  const pieces = await getPublishedPieces(activeFilter === 'all' ? {} : { tag: activeFilter });
+  const tags = await getAllTags();
+  const filterOptions = buildFilterOptions(tags);
+  const activeFilter = parsePieceFilter(params[FILTER_SEARCH_PARAM], tags);
+  const pieces = await getCatalogPieces(
+    activeFilter === ALL_PIECES_FILTER ? {} : { tagSlug: activeFilter }
+  );
 
   return (
     <CollectionSection
       pieces={pieces}
       activeFilter={activeFilter}
+      filterOptions={filterOptions}
       showFilters
       isStandalonePage
     />

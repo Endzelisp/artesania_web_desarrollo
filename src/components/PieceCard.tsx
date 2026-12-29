@@ -6,10 +6,6 @@ import { buildPieceHref } from '../lib/piece-url';
 import type { CeramicPiece } from '../types/ceramic';
 import { PieceMediaCarousel } from './PieceMediaCarousel';
 
-// TODO: remove when piece.dimensions comes from the database. Shown only in development
-// to preview the layout.
-const DEV_PLACEHOLDER_DIMENSIONS = '10 cm × 10 cm';
-
 interface PieceCardProps {
   piece: CeramicPiece;
   isFavorite: boolean;
@@ -18,8 +14,6 @@ interface PieceCardProps {
 
 export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProps) {
   const href = buildPieceHref(piece);
-  const dimensions =
-    piece.dimensions ?? (process.env.NODE_ENV === 'development' ? DEV_PLACEHOLDER_DIMENSIONS : null);
 
   return (
     <article className="organic-card flex flex-col p-1.5">
@@ -30,8 +24,8 @@ export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProp
           aria-pressed={isFavorite}
           aria-label={
             isFavorite
-              ? `Quitar ${piece.title} de favoritos`
-              : `Guardar ${piece.title} en favoritos`
+              ? `Quitar ${piece.title ?? ''} de favoritos`
+              : `Guardar ${piece.title ?? ''} en favoritos`
           }
           title={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
           onClick={(event) => {
@@ -65,13 +59,12 @@ export function PieceCard({ piece, isFavorite, onToggleFavorite }: PieceCardProp
             />
           </Link>
         </h3>
-        {piece.description && (
-          <p className="text-xs sm:text-sm text-gres-muted line-clamp-2">{piece.description}</p>
+        {piece.shortDescription && (
+          <p className="text-xs sm:text-sm text-gres-muted line-clamp-2">{piece.shortDescription}</p>
         )}
-        {dimensions && <p className="text-xs text-gres-muted">{dimensions}</p>}
 
         <p className="mt-auto pt-2 text-sm sm:text-base font-semibold text-gres-ink tabular-nums">
-          {piece.price.toFixed(2)} USD
+          {piece.price != null ? `${piece.price.toFixed(2)} USD` : '—'}
         </p>
       </div>
     </article>

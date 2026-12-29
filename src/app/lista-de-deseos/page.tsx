@@ -1,8 +1,8 @@
 import { WishlistView } from '../../components/WishlistView';
-import { getPublishedPieces } from '../../lib/pieces';
+import { getWishlistPieces } from '../../lib/pieces';
 
 export default async function ListaDeDeseosRoutePage() {
-  const pieces = await getPublishedPieces();
+  const pieces = await getWishlistPieces();
 
   return <WishlistView pieces={pieces} />;
 }

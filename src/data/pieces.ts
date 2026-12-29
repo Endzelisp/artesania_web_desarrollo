@@ -1,11 +1,4 @@
-import type { FilterOption, GlazeSample, ProcessStep } from '../types/ceramic';
-
-export const FILTER_OPTIONS: FilterOption[] = [
-  { value: 'all', label: 'Todas las piezas' },
-  { value: 'botanica', label: 'Botánica & Contemplativa' },
-  { value: 'ludica', label: 'Lúdica & Narrativa' },
-  { value: 'utilitaria', label: 'Mesa & Uso Diario' },
-];
+import type { GlazeSample, ProcessStep } from '../types/ceramic';
 
 export const HERO_PIECE_SHORT_ID = 'p4t7w1';
 

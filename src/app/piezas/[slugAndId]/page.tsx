@@ -13,6 +13,22 @@ interface PageProps {
   params: Promise<{ slugAndId: string }>;
 }
 
+interface MeasureLine {
+  label: string;
+  value: number;
+  unit: string;
+}
+
+function buildMeasures(piece: CeramicPiece): MeasureLine[] {
+  return [
+    { label: 'Alto', value: piece.dimensions.heightCm, unit: 'cm' },
+    { label: 'Ancho', value: piece.dimensions.widthCm, unit: 'cm' },
+    { label: 'Profundidad', value: piece.dimensions.depthCm, unit: 'cm' },
+    { label: 'Diámetro', value: piece.dimensions.diameterCm, unit: 'cm' },
+    { label: 'Peso', value: piece.weightGrams, unit: 'g' },
+  ].filter((measure): measure is MeasureLine => measure.value != null);
+}
+
 const resolvePiece = cache(async (slugAndId: string): Promise<CeramicPiece | null> => {
   const shortId = parseShortId(slugAndId);
   if (!shortId) return null;
@@ -58,6 +74,9 @@ export default async function PieceDetailPage({ params }: PageProps) {
   const canonical = buildPieceSlugAndId(piece);
   if (slugAndId !== canonical) permanentRedirect(`/piezas/${canonical}`);
 
+  const measures = buildMeasures(piece);
+  const canInquire = piece.status === 'active' || piece.status === 'reserved';
+
   return (
     <section
       id="pieza-detalle"
@@ -80,18 +99,24 @@ export default async function PieceDetailPage({ params }: PageProps) {
             {piece.title}
           </h1>
           <p className="text-lg font-semibold text-gres-ink tabular-nums">
-            {piece.price.toFixed(2)} USD
+            {piece.price != null ? `${piece.price.toFixed(2)} USD` : '—'}
           </p>
           {piece.description && (
             <p className="text-gres-muted leading-relaxed">{piece.description}</p>
           )}
-          {piece.dimensions && (
-            <p className="text-sm text-gres-ink">
-              <span className="text-gres-muted">Medidas: </span>
-              {piece.dimensions}
-            </p>
+          {measures.length > 0 && (
+            <dl className="space-y-1.5 text-sm text-gres-ink">
+              {measures.map((measure) => (
+                <div key={measure.label} className="flex items-baseline gap-2">
+                  <dt className="text-gres-muted">{measure.label}</dt>
+                  <dd className="tabular-nums">
+                    {measure.value} {measure.unit}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )}
-          <PieceInquiryButton piece={piece} />
+          {canInquire && <PieceInquiryButton piece={piece} />}
         </div>
       </div>
     </section>

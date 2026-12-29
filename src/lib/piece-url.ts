@@ -17,7 +17,7 @@ export function slugify(text: string): string {
 }
 
 export function buildPieceSlugAndId(piece: Pick<CeramicPiece, 'title' | 'shortId'>): string {
-  return `${slugify(piece.title)}-${piece.shortId}`;
+  return `${slugify(piece.title ?? '')}-${piece.shortId}`;
 }
 
 export function buildPieceHref(piece: Pick<CeramicPiece, 'title' | 'shortId'>): string {

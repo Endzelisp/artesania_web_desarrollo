@@ -1,33 +1,9 @@
 import { Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
-import { getPublishedPieces } from '../../lib/pieces';
-import type { CeramicPiece } from '../../types/ceramic';
-
-// Temporary admin-only sample values until quantity and descriptions exist in the data model.
-const SAMPLE_DESCRIPTIONS = [
-  'Pieza modelada a mano en gres de alta temperatura, con esmalte verde agua de acabado brillante y detalles incisos a pellizco. Cada ejemplar es único y conserva las marcas del proceso artesanal, desde la textura de la base sin esmaltar hasta las motas naturales del horno.',
-  'Jarrón de gres con esmalte celadón y base sin esmaltar.',
-  'Pinchos decorativos para macetas, modelados a mano uno a uno.',
-  'Personaje lúdico esculpido con humor y ternura.',
-];
-
-interface AdminPieceRow {
-  piece: CeramicPiece;
-  quantity: number;
-  description: string;
-}
-
-function buildAdminRows(pieces: CeramicPiece[]): AdminPieceRow[] {
-  return pieces.map((piece, index) => ({
-    piece,
-    quantity: (index % 5) + 1,
-    description: SAMPLE_DESCRIPTIONS[index % SAMPLE_DESCRIPTIONS.length],
-  }));
-}
+import { getAdminPieces } from '../../lib/pieces';
 
 export default async function AdminRoutePage() {
-  const pieces = await getPublishedPieces();
-  const rows = buildAdminRows(pieces);
+  const pieces = await getAdminPieces();
 
   return (
     <section
@@ -60,7 +36,7 @@ export default async function AdminRoutePage() {
         aria-label="Productos publicados"
         className="flex-1 flex flex-col bg-gres-surface/55 border border-gres-border"
       >
-        {rows.length === 0 ? (
+        {pieces.length === 0 ? (
           <div className="flex-1 min-h-[280px] flex items-center justify-center text-center p-8 sm:p-12">
             <p className="text-sm sm:text-base text-gres-muted">
               aquí irá el listado de productos publicados
@@ -116,15 +92,15 @@ export default async function AdminRoutePage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ piece, quantity, description }, index) => {
-                  const isLast = index === rows.length - 1;
+                {pieces.map((piece, index) => {
+                  const isLast = index === pieces.length - 1;
                   const cellBorder = isLast ? '' : 'border-b border-gres-border';
                   return (
                     <tr key={piece.id} className="h-16">
                       <td className={`px-4 align-middle ${cellBorder}`}>
                         <input
                           type="checkbox"
-                          aria-label={`Seleccionar ${piece.title}`}
+                          aria-label={`Seleccionar ${piece.title ?? ''}`}
                           className="w-4 h-4 accent-gres-glaze cursor-pointer"
                         />
                       </td>
@@ -138,24 +114,26 @@ export default async function AdminRoutePage() {
                             />
                           </span>
                           <span className="min-w-0 flex-1 truncate text-gres-ink font-medium">
-                            {piece.title}
+                            {piece.title ?? '—'}
                           </span>
                         </div>
                       </td>
                       <td className={`px-4 align-middle text-gres-muted tabular-nums ${cellBorder}`}>
-                        {quantity}
+                        {piece.quantity}
                       </td>
                       <td className={`px-4 align-middle text-gres-muted ${cellBorder}`}>
-                        <span className="block truncate">{description}</span>
+                        <span className="block truncate">{piece.shortDescription ?? '—'}</span>
                       </td>
                       <td className={`px-4 align-middle text-gres-muted ${cellBorder}`}>
-                        <span className="block truncate">{piece.tags.join(', ')}</span>
+                        <span className="block truncate">
+                          {piece.tags.map((tag) => tag.name).join(', ') || '—'}
+                        </span>
                       </td>
                       <td className={`px-4 align-middle text-gres-ink tabular-nums ${cellBorder}`}>
-                        {piece.price.toFixed(2)} USD
+                        {piece.price != null ? `${piece.price.toFixed(2)} USD` : '—'}
                       </td>
                       <td className={`px-0 align-middle text-center ${cellBorder}`}>
-                        <RowActionsMenu pieceTitle={piece.title} />
+                        <RowActionsMenu pieceTitle={piece.title ?? ''} />
                       </td>
                     </tr>
                   );

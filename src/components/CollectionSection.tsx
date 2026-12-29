@@ -1,22 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { FILTER_OPTIONS } from '../data/pieces';
-import { buildPiezasHref } from '../lib/piece-filter';
-import type { CeramicPiece, PieceFilter } from '../types/ceramic';
+import {
+  ALL_PIECES_FILTER,
+  buildPiezasHref,
+  type PieceFilterOption,
+} from '../lib/piece-filter';
+import type { CeramicPiece } from '../types/ceramic';
 import { PieceCard } from './PieceCard';
 import { useStorefront } from './StorefrontProvider';
 
 interface CollectionSectionProps {
   pieces: CeramicPiece[];
-  activeFilter?: PieceFilter;
+  activeFilter?: string;
+  filterOptions?: PieceFilterOption[];
   showFilters?: boolean;
   isStandalonePage?: boolean;
 }
 
 export function CollectionSection({
   pieces,
-  activeFilter = 'all',
+  activeFilter = ALL_PIECES_FILTER,
+  filterOptions = [],
   showFilters = false,
   isStandalonePage = false,
 }: CollectionSectionProps) {
@@ -55,7 +60,7 @@ export function CollectionSection({
 
           {showFilters && (
             <nav className="flex flex-wrap gap-2" aria-label="Filtrar piezas por colección">
-              {FILTER_OPTIONS.map((option) => {
+              {filterOptions.map((option) => {
                 const isActive = activeFilter === option.value;
                 return (
                   <Link
