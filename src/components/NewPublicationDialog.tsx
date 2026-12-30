@@ -1,6 +1,8 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, ImagePlus, Plus, X } from 'lucide-react';
+import { upload } from '@imagekit/javascript';
+import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import {
   useEffect,
   useId,
@@ -11,10 +13,12 @@ import {
   type FormEvent,
   type SyntheticEvent,
 } from 'react';
+import { createPiece } from '../app/admin/actions';
 import { slugify } from '../lib/piece-url';
-import type { PieceTag } from '../types/ceramic';
+import type { PieceStatus, PieceTag } from '../types/ceramic';
 
 const MAX_SHORT_DESCRIPTION = 80;
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ACCEPTED_EXT = /\.(jpe?g|png|webp)$/i;
 
@@ -24,6 +28,14 @@ interface PhotoItem {
   id: string;
   file: File;
   url: string;
+}
+
+interface UploadAuth {
+  token: string;
+  expire: number;
+  signature: string;
+  publicKey: string;
+  folder: string;
 }
 
 const INPUT_CLASS =
@@ -88,6 +100,29 @@ function quantityError(value: string): string | null {
   return null;
 }
 
+async function requestUploadAuth(): Promise<UploadAuth> {
+  const response = await fetch('/api/imagekit/upload-auth', { method: 'POST' });
+  if (!response.ok) {
+    let message = 'No se pudieron preparar las credenciales de subida.';
+    try {
+      const body = (await response.json()) as { error?: string };
+      if (body.error) message = body.error;
+    } catch {
+      // Keep the fallback message.
+    }
+    throw new Error(message);
+  }
+  return (await response.json()) as UploadAuth;
+}
+
+async function deleteUploadedFile(fileId: string): Promise<void> {
+  try {
+    await fetch(`/api/imagekit/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
+  } catch {
+    // Best-effort cleanup: a failed cleanup must not mask the original error.
+  }
+}
+
 export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -95,6 +130,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const photoIdRef = useRef(0);
   const tagIdRef = useRef(0);
   const dragSourceRef = useRef<number | null>(null);
+  const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
   const [confirmingClose, setConfirmingClose] = useState(false);
@@ -117,7 +153,9 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const [tagMessage, setTagMessage] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [rejectedMessage, setRejectedMessage] = useState<string | null>(null);
-  const [savedSignature, setSavedSignature] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const allTags = [...tags, ...customTags];
 
@@ -133,19 +171,23 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const priceErrorMsg = priceError(price);
   const quantityErrorMsg = quantityError(quantity);
 
-  const issues: string[] = [];
-  if (title.trim() === '') issues.push('el título');
-  if (shortDescription.trim() === '') issues.push('la descripción corta');
-  if (price.trim() === '' || priceErrorMsg != null) issues.push('el precio');
-  if (quantity.trim() === '' || quantityErrorMsg != null) issues.push('la cantidad');
-  if (heightErrorMsg) issues.push('la medida Alto');
-  if (widthErrorMsg) issues.push('la medida Ancho');
-  if (depthErrorMsg) issues.push('la medida Profundidad');
-  if (diameterErrorMsg) issues.push('la medida Diámetro');
-  if (weightErrorMsg) issues.push('el peso');
-  if (photos.length === 0) issues.push('al menos una foto');
+  const invalidReasons: string[] = [];
+  if (heightErrorMsg) invalidReasons.push('la medida Alto');
+  if (widthErrorMsg) invalidReasons.push('la medida Ancho');
+  if (depthErrorMsg) invalidReasons.push('la medida Profundidad');
+  if (diameterErrorMsg) invalidReasons.push('la medida Diámetro');
+  if (weightErrorMsg) invalidReasons.push('el peso');
+  if (priceErrorMsg) invalidReasons.push('el precio');
+  if (quantityErrorMsg) invalidReasons.push('la cantidad');
+  const hasInvalidValues = invalidReasons.length > 0;
 
-  const canPublish = issues.length === 0;
+  const missingReasons: string[] = [];
+  if (title.trim() === '') missingReasons.push('el título');
+  if (shortDescription.trim() === '') missingReasons.push('la descripción corta');
+  if (price.trim() === '') missingReasons.push('el precio');
+  if (photos.length === 0) missingReasons.push('al menos una foto');
+
+  const canPublish = !hasInvalidValues && missingReasons.length === 0;
 
   const isDirty =
     title !== '' ||
@@ -162,25 +204,6 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     customTags.length > 0 ||
     status !== 'active' ||
     photos.length > 0;
-
-  const formSignature = JSON.stringify({
-    title,
-    shortDescription,
-    description,
-    price,
-    quantity,
-    heightCm,
-    widthCm,
-    depthCm,
-    diameterCm,
-    weightGrams,
-    status,
-    tagIds: [...selectedTagIds].sort(),
-    customTagSlugs: customTags.map((tag) => tag.slug),
-    photoIds: photos.map((photo) => photo.id),
-  });
-
-  const showNotice = savedSignature != null && savedSignature === formSignature;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -199,7 +222,6 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const openModal = () => {
-    setSavedSignature(null);
     dialogRef.current?.showModal();
     setIsOpen(true);
   };
@@ -221,7 +243,8 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     setNewTagName('');
     setTagMessage(null);
     setRejectedMessage(null);
-    setSavedSignature(null);
+    setSaveError(null);
+    setSaveMessage(null);
   };
 
   const closeModal = () => {
@@ -229,11 +252,13 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const requestClose = () => {
+    if (saving) return;
     if (isDirty) setConfirmingClose(true);
     else closeModal();
   };
 
   const discardAndClose = () => {
+    if (saving) return;
     clearPhotos();
     resetForm();
     setConfirmingClose(false);
@@ -242,6 +267,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();
+    if (saving) return;
     if (confirmingClose) {
       setConfirmingClose(false);
     } else if (isDirty) {
@@ -252,21 +278,30 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const addFiles = (fileList: FileList | File[]) => {
+    if (saving) return;
     const files = Array.from(fileList);
     const accepted: File[] = [];
-    const rejected: string[] = [];
+    const rejectedType: string[] = [];
+    const rejectedSize: string[] = [];
     for (const file of files) {
-      if (ACCEPTED_MIME.has(file.type) || ACCEPTED_EXT.test(file.name)) accepted.push(file);
-      else rejected.push(file.name);
+      const isImage = ACCEPTED_MIME.has(file.type) || ACCEPTED_EXT.test(file.name);
+      if (!isImage) rejectedType.push(file.name);
+      else if (file.size > MAX_PHOTO_SIZE) rejectedSize.push(file.name);
+      else accepted.push(file);
     }
 
-    if (rejected.length > 0) {
-      setRejectedMessage(
-        `No se pudo añadir ${rejected.join(', ')}: solo se aceptan imágenes JPG, PNG o WebP.`
+    const messages: string[] = [];
+    if (rejectedType.length > 0) {
+      messages.push(
+        `No se pudo añadir ${rejectedType.join(', ')}: solo se aceptan imágenes JPG, PNG o WebP.`
       );
-    } else {
-      setRejectedMessage(null);
     }
+    if (rejectedSize.length > 0) {
+      messages.push(
+        `No se pudo añadir ${rejectedSize.join(', ')}: cada foto debe pesar menos de 5 MB.`
+      );
+    }
+    setRejectedMessage(messages.length > 0 ? messages.join(' ') : null);
 
     if (accepted.length > 0) {
       const added: PhotoItem[] = accepted.map((file) => ({
@@ -291,6 +326,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const removePhoto = (index: number) => {
+    if (saving) return;
     setPhotos((prev) => {
       const photo = prev[index];
       if (photo) URL.revokeObjectURL(photo.url);
@@ -299,6 +335,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const movePhoto = (index: number, delta: number) => {
+    if (saving) return;
     setPhotos((prev) => {
       const target = index + delta;
       if (target < 0 || target >= prev.length) return prev;
@@ -309,7 +346,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const reorderPhoto = (from: number, to: number) => {
-    if (from === to) return;
+    if (saving || from === to) return;
     setPhotos((prev) => {
       const next = [...prev];
       const [moved] = next.splice(from, 1);
@@ -319,10 +356,12 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const toggleTag = (id: string) => {
+    if (saving) return;
     setSelectedTagIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const createTag = () => {
+    if (saving) return;
     const name = newTagName.trim();
     if (!name) {
       setTagMessage('Escribe un nombre para la etiqueta.');
@@ -349,9 +388,87 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     setTagMessage(null);
   };
 
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
+  const uploadPhotos = async (): Promise<Array<{ url: string; fileId: string }>> => {
+    const uploaded: Array<{ url: string; fileId: string }> = [];
+    try {
+      for (let index = 0; index < photos.length; index += 1) {
+        setSaveMessage(`Subiendo foto ${index + 1} de ${photos.length}…`);
+        const auth = await requestUploadAuth();
+        const result = await upload({
+          file: photos[index].file,
+          fileName: photos[index].file.name,
+          folder: auth.folder,
+          publicKey: auth.publicKey,
+          token: auth.token,
+          expire: auth.expire,
+          signature: auth.signature,
+          useUniqueFileName: true,
+        });
+        if (!result.url || !result.fileId) {
+          throw new Error('La subida de una foto no devolvió los datos esperados.');
+        }
+        uploaded.push({ url: result.url, fileId: result.fileId });
+      }
+      return uploaded;
+    } catch (error) {
+      // No server call happened yet: remove the photos uploaded during this attempt.
+      await Promise.allSettled(uploaded.map((photo) => deleteUploadedFile(photo.fileId)));
+      throw error;
+    }
+  };
+
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSavedSignature(formSignature);
+    if (saving) return;
+
+    if (hasInvalidValues) {
+      setSaveError('Revisa los campos marcados: hay valores que no son válidos.');
+      return;
+    }
+
+    const finalStatus: PieceStatus = canPublish ? effectiveStatus : 'draft';
+    setSaving(true);
+    setSaveError(null);
+
+    try {
+      const uploadedPhotos = await uploadPhotos();
+      setSaveMessage('Guardando la pieza…');
+
+      const result = await createPiece({
+        title,
+        shortDescription,
+        description,
+        price: parseNumeric(price),
+        quantity: quantityValue ?? 1,
+        heightCm: parseNumeric(heightCm),
+        widthCm: parseNumeric(widthCm),
+        depthCm: parseNumeric(depthCm),
+        diameterCm: parseNumeric(diameterCm),
+        weightGrams: parseNumeric(weightGrams),
+        status: finalStatus,
+        photos: uploadedPhotos,
+        tags: selectedTagIds
+          .map((id) => allTags.find((tag) => tag.id === id))
+          .filter((tag): tag is PieceTag => tag != null)
+          .map((tag) => tag.name),
+      });
+
+      if (!result.ok) {
+        throw new Error(result.error);
+      }
+
+      router.refresh();
+      clearPhotos();
+      resetForm();
+      closeModal();
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : 'No se pudo guardar la pieza. Inténtalo de nuevo.'
+      );
+    } finally {
+      setSaving(false);
+      setSaveMessage(null);
+    }
   };
 
   return (
@@ -383,8 +500,9 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
           <button
             type="button"
             onClick={requestClose}
+            disabled={saving}
             aria-label="Cerrar"
-            className="inline-flex items-center justify-center w-11 h-11 rounded-full text-gres-muted hover:text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full text-gres-muted hover:text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -415,7 +533,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSave} className="flex-1 min-h-0 flex flex-col">
+          <form onSubmit={handleSave} aria-busy={saving} className="flex-1 min-h-0 flex flex-col">
             <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-5 sm:py-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
                 {/* Fotos */}
@@ -864,22 +982,35 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
             </div>
 
             <footer className="shrink-0 border-t border-gres-border px-5 sm:px-6 py-4 flex flex-col gap-3">
-              {showNotice && (
+              {saveError && (
                 <p
-                  role="status"
-                  className="p-3 rounded-xl bg-gres-glaze/10 border border-gres-glaze/25 text-sm text-gres-ink"
+                  role="alert"
+                  className="p-3 rounded-xl bg-gres-heart/10 border border-gres-heart/30 text-sm text-gres-heart"
                 >
-                  Vista previa: esta es una simulación y todavía no se ha guardado nada.
+                  {saveError}
                 </p>
               )}
-              {!canPublish && (
-                <p className="text-xs text-gres-muted">Revisa: {issues.join(', ')}.</p>
+              {saving && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center gap-2 text-sm text-gres-muted"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin text-gres-glaze" aria-hidden="true" />
+                  {saveMessage ?? 'Guardando…'}
+                </p>
+              )}
+              {!saving && !canPublish && (
+                <p className="text-xs text-gres-muted">
+                  Revisa: {[...missingReasons, ...invalidReasons].join(', ')}.
+                </p>
               )}
               <button
                 type="submit"
-                className="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+                disabled={saving}
+                className="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-gres-glaze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
               >
-                {canPublish ? 'Guardar' : 'Guardar borrador'}
+                {saving ? 'Guardando…' : canPublish ? 'Guardar' : 'Guardar borrador'}
               </button>
             </footer>
           </form>
