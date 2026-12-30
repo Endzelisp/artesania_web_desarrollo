@@ -1,9 +1,10 @@
-import { Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Trash2 } from 'lucide-react';
+import { NewPublicationDialog } from '../../components/NewPublicationDialog';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
-import { getAdminPieces } from '../../lib/pieces';
+import { getAdminPieces, getAllTags } from '../../lib/pieces';
 
 export default async function AdminRoutePage() {
-  const pieces = await getAdminPieces();
+  const [pieces, tags] = await Promise.all([getAdminPieces(), getAllTags()]);
 
   return (
     <section
@@ -14,13 +15,7 @@ export default async function AdminRoutePage() {
         aria-label="Acciones de administración"
         className="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-gres-surface border border-gres-border"
       >
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
-        >
-          <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          <span>Nueva Publicación</span>
-        </button>
+        <NewPublicationDialog tags={tags} />
 
         <button
           type="button"
