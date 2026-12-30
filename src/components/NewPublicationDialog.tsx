@@ -315,7 +315,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
       <button
         type="button"
         onClick={openModal}
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+        className="inline-flex items-center gap-2 min-h-11 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
       >
         <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         <span>Nueva Publicación</span>
