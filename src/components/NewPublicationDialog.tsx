@@ -32,16 +32,14 @@ const LABEL_CLASS = 'block text-xs font-medium text-gres-ink mb-1.5';
 const SECONDARY_BUTTON_CLASS =
   'inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-gres-surface border border-gres-border text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50';
 
-function normalizeTagName(name: string): string {
-  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
 function sanitizeNumeric(raw: string): string {
   return raw.replace(/-/g, '').replace(/,/g, '.');
 }
 
+// Integer fields keep what the user typed (minus the sign) so a decimal separator
+// is never silently swallowed; it is flagged as invalid instead.
 function sanitizeInteger(raw: string): string {
-  return raw.replace(/[^\d]/g, '');
+  return raw.replace(/-/g, '');
 }
 
 function parseNumeric(value: string): number | null {
@@ -51,22 +49,43 @@ function parseNumeric(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function decimalPlaces(value: string): number {
+  const dot = value.indexOf('.');
+  return dot === -1 ? 0 : value.length - dot - 1;
+}
+
 function measureError(value: string): string | null {
   if (value.trim() === '') return null;
   const parsed = parseNumeric(value);
-  return parsed == null || parsed <= 0 ? 'Debe ser un número mayor que 0.' : null;
+  if (parsed == null || parsed <= 0) return 'Debe ser un número mayor que 0.';
+  if (decimalPlaces(value) > 1) return 'Máximo 1 decimal.';
+  return null;
 }
 
 function weightError(value: string): string | null {
   if (value.trim() === '') return null;
   const parsed = parseNumeric(value);
-  return parsed == null || parsed <= 0 ? 'Debe ser un número entero mayor que 0.' : null;
+  if (parsed == null || !Number.isInteger(parsed) || parsed <= 0) {
+    return 'Debe ser un número entero mayor que 0.';
+  }
+  return null;
 }
 
 function priceError(value: string): string | null {
   if (value.trim() === '') return null;
   const parsed = parseNumeric(value);
-  return parsed == null || parsed < 0 ? 'Debe ser un número válido.' : null;
+  if (parsed == null || parsed < 0) return 'Debe ser un número válido.';
+  if (decimalPlaces(value) > 2) return 'Máximo 2 decimales.';
+  return null;
+}
+
+function quantityError(value: string): string | null {
+  if (value.trim() === '') return null;
+  const parsed = parseNumeric(value);
+  if (parsed == null || !Number.isInteger(parsed) || parsed < 0) {
+    return 'Debe ser un número entero.';
+  }
+  return null;
 }
 
 export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
@@ -98,7 +117,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const [tagMessage, setTagMessage] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [rejectedMessage, setRejectedMessage] = useState<string | null>(null);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [savedSignature, setSavedSignature] = useState<string | null>(null);
 
   const allTags = [...tags, ...customTags];
 
@@ -106,24 +125,27 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const isOutOfStock = quantity.trim() !== '' && quantityValue === 0;
   const effectiveStatus: DraftStatus = isOutOfStock ? 'paused' : status;
 
-  const isTitleValid = title.trim().length > 0;
-  const isShortValid =
-    shortDescription.trim().length > 0 && shortDescription.length <= MAX_SHORT_DESCRIPTION;
-  const isPriceValid = (() => {
-    const parsed = parseNumeric(price);
-    return parsed != null && parsed >= 0;
-  })();
-  const isQuantityValid = quantity.trim() !== '' && quantityValue != null && quantityValue >= 0;
-  const hasPhoto = photos.length > 0;
-  const canPublish =
-    isTitleValid && isShortValid && isPriceValid && isQuantityValid && hasPhoto;
+  const heightErrorMsg = measureError(heightCm);
+  const widthErrorMsg = measureError(widthCm);
+  const depthErrorMsg = measureError(depthCm);
+  const diameterErrorMsg = measureError(diameterCm);
+  const weightErrorMsg = weightError(weightGrams);
+  const priceErrorMsg = priceError(price);
+  const quantityErrorMsg = quantityError(quantity);
 
-  const missing: string[] = [];
-  if (!isTitleValid) missing.push('el título');
-  if (!isShortValid) missing.push('la descripción corta');
-  if (!isPriceValid) missing.push('el precio');
-  if (!isQuantityValid) missing.push('la cantidad');
-  if (!hasPhoto) missing.push('al menos una foto');
+  const issues: string[] = [];
+  if (title.trim() === '') issues.push('el título');
+  if (shortDescription.trim() === '') issues.push('la descripción corta');
+  if (price.trim() === '' || priceErrorMsg != null) issues.push('el precio');
+  if (quantity.trim() === '' || quantityErrorMsg != null) issues.push('la cantidad');
+  if (heightErrorMsg) issues.push('la medida Alto');
+  if (widthErrorMsg) issues.push('la medida Ancho');
+  if (depthErrorMsg) issues.push('la medida Profundidad');
+  if (diameterErrorMsg) issues.push('la medida Diámetro');
+  if (weightErrorMsg) issues.push('el peso');
+  if (photos.length === 0) issues.push('al menos una foto');
+
+  const canPublish = issues.length === 0;
 
   const isDirty =
     title !== '' ||
@@ -141,12 +163,24 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     status !== 'active' ||
     photos.length > 0;
 
-  const heightErrorMsg = measureError(heightCm);
-  const widthErrorMsg = measureError(widthCm);
-  const depthErrorMsg = measureError(depthCm);
-  const diameterErrorMsg = measureError(diameterCm);
-  const weightErrorMsg = weightError(weightGrams);
-  const priceErrorMsg = priceError(price);
+  const formSignature = JSON.stringify({
+    title,
+    shortDescription,
+    description,
+    price,
+    quantity,
+    heightCm,
+    widthCm,
+    depthCm,
+    diameterCm,
+    weightGrams,
+    status,
+    tagIds: [...selectedTagIds].sort(),
+    customTagSlugs: customTags.map((tag) => tag.slug),
+    photoIds: photos.map((photo) => photo.id),
+  });
+
+  const showNotice = savedSignature != null && savedSignature === formSignature;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -159,7 +193,14 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     };
   }, [isOpen]);
 
+  const clearPhotos = () => {
+    photos.forEach((photo) => URL.revokeObjectURL(photo.url));
+    setPhotos([]);
+  };
+
   const openModal = () => {
+    resetForm();
+    clearPhotos();
     dialogRef.current?.showModal();
     setIsOpen(true);
   };
@@ -181,7 +222,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     setNewTagName('');
     setTagMessage(null);
     setRejectedMessage(null);
-    setSavedNotice(false);
+    setSavedSignature(null);
   };
 
   const closeModal = () => {
@@ -194,8 +235,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const discardAndClose = () => {
-    photos.forEach((photo) => URL.revokeObjectURL(photo.url));
-    setPhotos([]);
+    clearPhotos();
     resetForm();
     setConfirmingClose(false);
     closeModal();
@@ -289,16 +329,21 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
       setTagMessage('Escribe un nombre para la etiqueta.');
       return;
     }
-    const normalized = normalizeTagName(name);
-    if (normalized === 'all') {
+    const lettersOnly = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (!/[0-9a-z]/i.test(lettersOnly)) {
+      setTagMessage('La etiqueta debe tener letras o números.');
+      return;
+    }
+    const slug = slugify(name);
+    if (slug === 'all') {
       setTagMessage('"all" no es una etiqueta válida.');
       return;
     }
-    if (allTags.some((tag) => normalizeTagName(tag.name) === normalized)) {
+    if (allTags.some((tag) => tag.slug === slug)) {
       setTagMessage('Ya existe una etiqueta con ese nombre.');
       return;
     }
-    const tag: PieceTag = { id: `tag-${++tagIdRef.current}`, name, slug: slugify(name) };
+    const tag: PieceTag = { id: `tag-${++tagIdRef.current}`, name, slug };
     setCustomTags((prev) => [...prev, tag]);
     setSelectedTagIds((prev) => [...prev, tag.id]);
     setNewTagName('');
@@ -307,7 +352,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
 
   const handleSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSavedNotice(true);
+    setSavedSignature(formSignature);
   };
 
   return (
@@ -373,15 +418,6 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
         ) : (
           <form onSubmit={handleSave} className="flex-1 min-h-0 flex flex-col">
             <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-5 sm:py-6">
-              {savedNotice && (
-                <p
-                  role="status"
-                  className="mb-5 p-3 rounded-xl bg-gres-glaze/10 border border-gres-glaze/25 text-sm text-gres-ink"
-                >
-                  Vista previa: esta es una simulación y todavía no se ha guardado nada.
-                </p>
-              )}
-
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
                 {/* Fotos */}
                 <section aria-labelledby="np-fotos" className="space-y-3">
@@ -582,8 +618,14 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                         inputMode="numeric"
                         value={quantity}
                         onChange={(event) => setQuantity(sanitizeInteger(event.target.value))}
+                        aria-invalid={quantityErrorMsg != null}
                         className={INPUT_CLASS}
                       />
+                      {quantityErrorMsg && (
+                        <p role="alert" className="mt-1.5 text-xs text-gres-heart">
+                          {quantityErrorMsg}
+                        </p>
+                      )}
                       {isOutOfStock && (
                         <p role="alert" className="mt-1.5 text-xs text-gres-heart">
                           Sin stock: la pieza se guardará como pausada.
@@ -823,8 +865,16 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
             </div>
 
             <footer className="shrink-0 border-t border-gres-border px-5 sm:px-6 py-4 flex flex-col gap-3">
+              {showNotice && (
+                <p
+                  role="status"
+                  className="p-3 rounded-xl bg-gres-glaze/10 border border-gres-glaze/25 text-sm text-gres-ink"
+                >
+                  Vista previa: esta es una simulación y todavía no se ha guardado nada.
+                </p>
+              )}
               {!canPublish && (
-                <p className="text-xs text-gres-muted">Falta: {missing.join(', ')}.</p>
+                <p className="text-xs text-gres-muted">Revisa: {issues.join(', ')}.</p>
               )}
               <button
                 type="submit"
