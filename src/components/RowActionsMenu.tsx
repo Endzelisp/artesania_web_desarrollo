@@ -2,19 +2,22 @@
 
 import { MoreHorizontal, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
+import { useAdminDelete } from './AdminDeleteProvider';
 
 interface RowActionsMenuProps {
+  pieceId: string;
   pieceTitle: string;
 }
 
 const MENU_ITEM_CLASS =
   'w-full flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-left text-sm font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2';
 
-export function RowActionsMenu({ pieceTitle }: RowActionsMenuProps) {
+export function RowActionsMenu({ pieceId, pieceTitle }: RowActionsMenuProps) {
   const rawId = useId();
   const menuId = `acciones-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`;
   const anchorName = `--${menuId}`;
   const [open, setOpen] = useState(false);
+  const { requestDelete } = useAdminDelete();
 
   return (
     <>
@@ -81,6 +84,9 @@ export function RowActionsMenu({ pieceTitle }: RowActionsMenuProps) {
           role="menuitem"
           popoverTarget={menuId}
           popoverTargetAction="hide"
+          onClick={() =>
+            requestDelete([pieceId], pieceTitle.trim() ? `«${pieceTitle}»` : 'la pieza')
+          }
           className={`${MENU_ITEM_CLASS} text-gres-heart hover:bg-gres-heart/10 focus-visible:ring-gres-heart/50`}
         >
           <Trash2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />

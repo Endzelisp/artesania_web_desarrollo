@@ -291,3 +291,86 @@ export async function createPiece(input: CreatePieceInput): Promise<CreatePieceR
     };
   }
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_DELETE = 100;
+
+export type DeletePiecesResult =
+  | { ok: true; warning: string | null }
+  | { ok: false; error: string };
+
+export async function deletePieces(ids: string[]): Promise<DeletePiecesResult> {
+  if (process.env.NODE_ENV === 'production') {
+    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  }
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return { ok: false, error: 'No se indicó ninguna pieza para eliminar.' };
+  }
+  const uniqueIds = [...new Set(ids)];
+  if (uniqueIds.length > MAX_DELETE) {
+    return { ok: false, error: `No se pueden eliminar más de ${MAX_DELETE} piezas a la vez.` };
+  }
+  for (const id of uniqueIds) {
+    if (typeof id !== 'string' || !UUID_PATTERN.test(id)) {
+      return { ok: false, error: 'Uno de los identificadores de pieza no es válido.' };
+    }
+  }
+
+  const supabase = getSupabase();
+
+  // Read the stored file ids (and labels for the warning) BEFORE deleting rows.
+  const [imagesResult, piecesResult] = await Promise.all([
+    supabase.from('piece_images').select('piece_id, imagekit_file_id').in('piece_id', uniqueIds),
+    supabase.from('pieces').select('id, title, short_id').in('id', uniqueIds),
+  ]);
+  if (imagesResult.error || piecesResult.error) {
+    return { ok: false, error: 'No se pudieron leer las piezas antes de eliminarlas.' };
+  }
+
+  const fileIdsByPiece = new Map<string, string[]>();
+  for (const image of imagesResult.data ?? []) {
+    if (!image.imagekit_file_id) continue;
+    const list = fileIdsByPiece.get(image.piece_id) ?? [];
+    list.push(image.imagekit_file_id);
+    fileIdsByPiece.set(image.piece_id, list);
+  }
+  const labelById = new Map<string, string>();
+  for (const piece of piecesResult.data ?? []) {
+    labelById.set(piece.id, piece.title ?? piece.short_id);
+  }
+
+  // Delete the rows first (image and tag links cascade), then the ImageKit files.
+  const { error: deleteError } = await supabase.from('pieces').delete().in('id', uniqueIds);
+  if (deleteError) {
+    return { ok: false, error: 'No se pudieron eliminar las piezas.' };
+  }
+
+  const deletions = [...fileIdsByPiece.entries()].flatMap(([pieceId, fileIds]) =>
+    fileIds.map((fileId) => ({ pieceId, fileId }))
+  );
+  const results = await Promise.allSettled(
+    deletions.map(({ fileId }) => deleteImageKitFile(fileId))
+  );
+
+  const failedPieceIds = new Set<string>();
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      failedPieceIds.add(deletions[index].pieceId);
+    }
+  });
+
+  revalidatePath('/admin');
+
+  if (failedPieceIds.size > 0) {
+    const names = [...failedPieceIds].map((id) => `«${labelById.get(id) ?? 'pieza'}»`);
+    const subject = names.length === 1 ? 'La pieza' : 'Las piezas';
+    const verb = names.length === 1 ? 'se eliminó' : 'se eliminaron';
+    return {
+      ok: true,
+      warning: `${subject} ${verb}, pero quedaron fotos sin borrar en ImageKit de ${names.join(', ')}.`,
+    };
+  }
+
+  return { ok: true, warning: null };
+}
