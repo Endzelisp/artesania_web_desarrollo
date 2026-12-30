@@ -1,6 +1,6 @@
 'use client';
 
-import { upload } from '@imagekit/javascript';
+import { upload } from '@imagekit/next';
 import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
