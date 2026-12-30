@@ -831,7 +831,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                         return (
                           <label
                             key={value}
-                            className={`inline-flex items-center justify-center min-h-11 px-4 rounded-full text-sm font-medium transition-colors border focus-within:ring-2 focus-within:ring-gres-glaze/50 ${
+                            className={`relative inline-flex items-center justify-center min-h-11 px-4 rounded-full text-sm font-medium transition-colors border focus-within:ring-2 focus-within:ring-gres-glaze/50 ${
                               disabled
                                 ? 'opacity-45 cursor-not-allowed border-gres-border bg-gres-surface/60 text-gres-muted'
                                 : checked
