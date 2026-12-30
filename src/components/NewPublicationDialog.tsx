@@ -199,8 +199,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const openModal = () => {
-    resetForm();
-    clearPhotos();
+    setSavedSignature(null);
     dialogRef.current?.showModal();
     setIsOpen(true);
   };
