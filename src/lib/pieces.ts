@@ -1,27 +1,21 @@
-import { MOCK_PIECE_ROWS, MOCK_PIECE_TAG_ROWS, MOCK_TAG_ROWS } from '../data/mock-piece-rows';
+import 'server-only';
+
+import { connection } from 'next/server';
 import type { CeramicPiece, PieceImage, PieceStatus, PieceTag } from '../types/ceramic';
-import type { PieceRow } from '../types/piece-row';
+import type { PieceImageRow, PieceRow } from '../types/piece-row';
+import { getSupabase } from './supabase';
 
 const SHORT_ID_PATTERN = /^[a-z0-9]{6}$/;
 
 const CATALOG_STATUSES: PieceStatus[] = ['active', 'reserved'];
 const VISIBLE_STATUSES: PieceStatus[] = ['active', 'reserved', 'paused', 'sold'];
 
-function getTagsForPieceId(pieceId: string): PieceTag[] {
-  return MOCK_PIECE_TAG_ROWS.filter((link) => link.piece_id === pieceId).flatMap((link) => {
-    const tag = MOCK_TAG_ROWS.find((item) => item.id === link.tag_id);
-    return tag ? [{ id: tag.id, name: tag.name, slug: tag.slug }] : [];
-  });
-}
-
-function toPiece(row: PieceRow, tags: PieceTag[]): CeramicPiece {
-  const images: PieceImage[] = [...row.piece_images]
-    .sort((a, b) => a.position - b.position)
-    .map((image, index) => ({
-      url: image.url,
-      imagekitFileId: image.imagekit_file_id,
-      alt: image.alt ?? `${row.title ?? 'pieza'} — foto ${index + 1}`,
-    }));
+function toPiece(row: PieceRow, images: PieceImageRow[], tags: PieceTag[]): CeramicPiece {
+  const mappedImages: PieceImage[] = images.map((image, index) => ({
+    url: image.url,
+    imagekitFileId: image.imagekit_file_id,
+    alt: image.alt ?? `${row.title ?? 'pieza'} — foto ${index + 1}`,
+  }));
 
   return {
     id: row.id,
@@ -41,50 +35,154 @@ function toPiece(row: PieceRow, tags: PieceTag[]): CeramicPiece {
     status: row.status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    images,
+    images: mappedImages,
     tags,
   };
 }
 
-function sortByCreatedAtDesc(rows: PieceRow[]): PieceRow[] {
-  return [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
+async function fetchImages(pieceIds: string[]): Promise<Map<string, PieceImageRow[]>> {
+  if (pieceIds.length === 0) return new Map();
+
+  const { data, error } = await getSupabase()
+    .from('piece_images')
+    .select('*')
+    .in('piece_id', pieceIds)
+    .order('position', { ascending: true });
+  if (error) throw new Error(`Error al leer las imágenes: ${error.message}`);
+
+  const map = new Map<string, PieceImageRow[]>();
+  for (const image of data ?? []) {
+    const list = map.get(image.piece_id) ?? [];
+    list.push(image);
+    map.set(image.piece_id, list);
+  }
+  return map;
+}
+
+async function fetchTags(pieceIds: string[]): Promise<Map<string, PieceTag[]>> {
+  if (pieceIds.length === 0) return new Map();
+
+  const supabase = getSupabase();
+
+  const { data: links, error: linksError } = await supabase
+    .from('piece_tags')
+    .select('piece_id, tag_id')
+    .in('piece_id', pieceIds);
+  if (linksError) throw new Error(`Error al leer las etiquetas: ${linksError.message}`);
+
+  const tagIds = [...new Set((links ?? []).map((link) => link.tag_id))];
+  if (tagIds.length === 0) return new Map();
+
+  const { data: tags, error: tagsError } = await supabase.from('tags').select('*').in('id', tagIds);
+  if (tagsError) throw new Error(`Error al leer las etiquetas: ${tagsError.message}`);
+
+  const tagById = new Map((tags ?? []).map((tag) => [tag.id, tag]));
+  const map = new Map<string, PieceTag[]>();
+  for (const link of links ?? []) {
+    const tag = tagById.get(link.tag_id);
+    if (!tag) continue;
+    const list = map.get(link.piece_id) ?? [];
+    list.push({ id: tag.id, name: tag.name, slug: tag.slug });
+    map.set(link.piece_id, list);
+  }
+  return map;
+}
+
+async function hydratePieces(rows: PieceRow[]): Promise<CeramicPiece[]> {
+  const ids = rows.map((row) => row.id);
+  const [imagesByPiece, tagsByPiece] = await Promise.all([fetchImages(ids), fetchTags(ids)]);
+  return rows.map((row) =>
+    toPiece(row, imagesByPiece.get(row.id) ?? [], tagsByPiece.get(row.id) ?? [])
+  );
 }
 
 export async function getAllTags(): Promise<PieceTag[]> {
-  return MOCK_TAG_ROWS.map((tag) => ({ id: tag.id, name: tag.name, slug: tag.slug }));
+  await connection();
+
+  const { data, error } = await getSupabase()
+    .from('tags')
+    .select('*')
+    .order('name', { ascending: true });
+  if (error) throw new Error(`Error al leer las etiquetas: ${error.message}`);
+
+  return (data ?? []).map((tag) => ({ id: tag.id, name: tag.name, slug: tag.slug }));
 }
 
 export async function getCatalogPieces(
   options: { tagSlug?: string } = {}
 ): Promise<CeramicPiece[]> {
-  // MOCK: replace with a Supabase query (status in ('active','reserved'), order by created_at desc).
+  await connection();
+
+  const supabase = getSupabase();
   const { tagSlug } = options;
 
-  return sortByCreatedAtDesc(MOCK_PIECE_ROWS)
-    .filter((row) => CATALOG_STATUSES.includes(row.status))
-    .filter((row) => !tagSlug || getTagsForPieceId(row.id).some((tag) => tag.slug === tagSlug))
-    .map((row) => toPiece(row, getTagsForPieceId(row.id)));
+  let query = supabase.from('pieces').select('*').in('status', CATALOG_STATUSES);
+
+  if (tagSlug) {
+    const { data: tag, error: tagError } = await supabase
+      .from('tags')
+      .select('id')
+      .eq('slug', tagSlug)
+      .maybeSingle();
+    if (tagError) throw new Error(`Error al leer las etiquetas: ${tagError.message}`);
+    if (!tag) return [];
+
+    const { data: links, error: linksError } = await supabase
+      .from('piece_tags')
+      .select('piece_id')
+      .eq('tag_id', tag.id);
+    if (linksError) throw new Error(`Error al leer las etiquetas: ${linksError.message}`);
+
+    const pieceIds = (links ?? []).map((link) => link.piece_id);
+    if (pieceIds.length === 0) return [];
+    query = query.in('id', pieceIds);
+  }
+
+  const { data: rows, error } = await query.order('created_at', { ascending: false });
+  if (error) throw new Error(`Error al leer el catálogo: ${error.message}`);
+
+  return hydratePieces(rows ?? []);
 }
 
 export async function getPieceByShortId(shortId: string): Promise<CeramicPiece | null> {
-  // MOCK: replace with a Supabase query (status != 'draft', filter by short_id).
+  await connection();
+
   if (!SHORT_ID_PATTERN.test(shortId)) return null;
 
-  const row = MOCK_PIECE_ROWS.find(
-    (piece) => piece.short_id === shortId && VISIBLE_STATUSES.includes(piece.status)
-  );
+  const { data, error } = await getSupabase()
+    .from('pieces')
+    .select('*')
+    .eq('short_id', shortId)
+    .in('status', VISIBLE_STATUSES)
+    .maybeSingle();
+  if (error) throw new Error(`Error al leer la pieza: ${error.message}`);
+  if (!data) return null;
 
-  return row ? toPiece(row, getTagsForPieceId(row.id)) : null;
+  const pieces = await hydratePieces([data]);
+  return pieces[0] ?? null;
 }
 
 export async function getWishlistPieces(): Promise<CeramicPiece[]> {
-  // Saved pieces stay visible even after they leave the active catalog.
-  return sortByCreatedAtDesc(MOCK_PIECE_ROWS)
-    .filter((row) => VISIBLE_STATUSES.includes(row.status))
-    .map((row) => toPiece(row, getTagsForPieceId(row.id)));
+  await connection();
+
+  const { data, error } = await getSupabase()
+    .from('pieces')
+    .select('*')
+    .in('status', VISIBLE_STATUSES)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Error al leer la lista de deseos: ${error.message}`);
+
+  return hydratePieces(data ?? []);
 }
 
 export async function getAdminPieces(): Promise<CeramicPiece[]> {
-  // MOCK: replace with a Supabase query (all statuses, order by created_at desc).
-  return sortByCreatedAtDesc(MOCK_PIECE_ROWS).map((row) => toPiece(row, getTagsForPieceId(row.id)));
+  await connection();
+
+  const { data, error } = await getSupabase()
+    .from('pieces')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Error al leer el listado: ${error.message}`);
+
+  return hydratePieces(data ?? []);
 }

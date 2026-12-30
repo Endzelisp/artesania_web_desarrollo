@@ -1,7 +1,5 @@
 import type { GlazeSample, ProcessStep } from '../types/ceramic';
 
-export const HERO_PIECE_SHORT_ID = 'p4t7w1';
-
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',

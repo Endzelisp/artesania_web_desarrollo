@@ -1,13 +1,15 @@
 import type { PieceStatus } from './ceramic';
 
-export interface PieceImageRow {
+export type PieceImageRow = {
+  id: string;
+  piece_id: string;
   url: string;
   imagekit_file_id: string | null;
   position: number;
   alt: string | null;
-}
+};
 
-export interface PieceRow {
+export type PieceRow = {
   id: string;
   short_id: string;
   title: string | null;
@@ -23,16 +25,15 @@ export interface PieceRow {
   status: PieceStatus;
   created_at: string;
   updated_at: string | null;
-  piece_images: PieceImageRow[];
-}
+};
 
-export interface TagRow {
+export type TagRow = {
   id: string;
   name: string;
   slug: string;
-}
+};
 
-export interface PieceTagRow {
+export type PieceTagRow = {
   piece_id: string;
   tag_id: string;
-}
+};

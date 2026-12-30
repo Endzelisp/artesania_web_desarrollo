@@ -1,14 +1,11 @@
 import Link from 'next/link';
-import type { CeramicPiece } from '../types/ceramic';
 import { HeroImage } from './HeroImage';
 
-interface HeroSectionProps {
-  piece: CeramicPiece | null;
-}
+const HERO_IMAGE_SRC = 'https://ik.imagekit.io/artesaniaweb/img_4_g0mj7fl4zt.jpeg';
+const HERO_IMAGE_ALT = 'Pinchos para macetas en gres';
+const HERO_IMAGE_TITLE = 'Pinchos para macetas';
 
-export function HeroSection({ piece }: HeroSectionProps) {
-  const imageUrl = piece?.images[0]?.url ?? '';
-
+export function HeroSection() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -44,11 +41,7 @@ export function HeroSection({ piece }: HeroSectionProps) {
 
         {/* Columna Visual */}
         <div className="lg:col-span-6">
-          <HeroImage
-            src={imageUrl}
-            alt={piece?.title ?? 'Pinchos para macetas en gres'}
-            title={piece?.title ?? 'Pinchos para macetas'}
-          />
+          <HeroImage src={HERO_IMAGE_SRC} alt={HERO_IMAGE_ALT} title={HERO_IMAGE_TITLE} />
         </div>
       </div>
     </section>

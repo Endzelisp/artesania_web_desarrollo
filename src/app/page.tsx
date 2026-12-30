@@ -1,18 +1,14 @@
 import { CollectionSection } from '../components/CollectionSection';
 import { HeroSection } from '../components/HeroSection';
 import { InquirySection } from '../components/InquirySection';
-import { HERO_PIECE_SHORT_ID } from '../data/pieces';
-import { getCatalogPieces, getPieceByShortId } from '../lib/pieces';
+import { getCatalogPieces } from '../lib/pieces';
 
 export default async function HomePage() {
-  const [pieces, heroPiece] = await Promise.all([
-    getCatalogPieces(),
-    getPieceByShortId(HERO_PIECE_SHORT_ID),
-  ]);
+  const pieces = await getCatalogPieces();
 
   return (
     <>
-      <HeroSection piece={heroPiece} />
+      <HeroSection />
       <CollectionSection pieces={pieces} showFilters={false} />
       <InquirySection />
     </>
