@@ -40,6 +40,10 @@
   }
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 .organic-card {
   --card-hover-duration: 420ms;
   --card-hover-ease: cubic-bezier(0.33, 1, 0.68, 1);
