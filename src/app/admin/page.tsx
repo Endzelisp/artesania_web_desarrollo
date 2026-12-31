@@ -12,6 +12,15 @@ import {
 } from '../../components/AdminPieceDialogProvider';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
 import { getAdminPieces, getAllTags } from '../../lib/pieces';
+import type { PieceStatus } from '../../types/ceramic';
+
+const STATUS_LABELS: Record<PieceStatus, string> = {
+  draft: 'Borrador',
+  active: 'Activa',
+  paused: 'Pausada',
+  reserved: 'Reservada',
+  sold: 'Vendida',
+};
 
 export default async function AdminRoutePage() {
   const [pieces, tags] = await Promise.all([getAdminPieces(), getAllTags()]);
@@ -78,7 +87,7 @@ export default async function AdminRoutePage() {
                         scope="col"
                         className="w-40 sticky top-0 z-10 bg-gres-surface px-4 py-3 border-b border-gres-border text-left text-xs uppercase tracking-[0.14em] font-semibold text-gres-muted"
                       >
-                        Etiquetas
+                        Estado
                       </th>
                       <th
                         scope="col"
@@ -99,7 +108,10 @@ export default async function AdminRoutePage() {
                       const isLast = index === pieces.length - 1;
                       const cellBorder = isLast ? '' : 'border-b border-gres-border';
                       return (
-                        <tr key={piece.id} className="h-16">
+                        <tr
+                          key={piece.id}
+                          className={`h-16 ${piece.status === 'paused' ? 'bg-gres-elevated' : ''}`}
+                        >
                           <td className={`px-0 align-middle text-center ${cellBorder}`}>
                             <RowSelectionCheckbox pieceId={piece.id} title={piece.title} />
                           </td>
@@ -123,10 +135,8 @@ export default async function AdminRoutePage() {
                           <td className={`px-4 align-middle text-gres-muted ${cellBorder}`}>
                             <span className="block truncate">{piece.shortDescription ?? '—'}</span>
                           </td>
-                          <td className={`px-4 align-middle text-gres-muted ${cellBorder}`}>
-                            <span className="block truncate">
-                              {piece.tags.map((tag) => tag.name).join(', ') || '—'}
-                            </span>
+                          <td className={`px-4 align-middle text-gres-ink ${cellBorder}`}>
+                            <span className="block truncate">{STATUS_LABELS[piece.status]}</span>
                           </td>
                           <td className={`px-4 align-middle text-gres-ink tabular-nums ${cellBorder}`}>
                             {piece.price != null ? `${piece.price.toFixed(2)} USD` : '—'}
