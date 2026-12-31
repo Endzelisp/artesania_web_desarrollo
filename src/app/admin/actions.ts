@@ -222,6 +222,15 @@ async function cleanupUploadedFiles(photos: Array<{ fileId: string }>): Promise<
   await Promise.allSettled(photos.map((photo) => deleteImageKitFile(photo.fileId)));
 }
 
+function revalidatePiecePages(): void {
+  revalidatePath('/admin');
+  revalidatePath('/piezas', 'page');
+  revalidatePath('/piezas/[slugAndId]', 'page');
+  revalidatePath('/', 'page');
+  revalidatePath('/lista-de-deseos', 'page');
+  revalidatePath('/encuentra-tu-pieza', 'page');
+}
+
 export async function createPiece(input: CreatePieceInput): Promise<CreatePieceResult> {
   if (process.env.NODE_ENV === 'production') {
     return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
@@ -471,12 +480,7 @@ export async function updatePiece(input: UpdatePieceInput): Promise<UpdatePieceR
   );
   const failedRemoved = removed.filter((_, index) => removedResults[index].status === 'rejected');
 
-  revalidatePath('/admin');
-  revalidatePath('/piezas', 'page');
-  revalidatePath('/piezas/[slugAndId]', 'page');
-  revalidatePath('/', 'page');
-  revalidatePath('/lista-de-deseos', 'page');
-  revalidatePath('/encuentra-tu-pieza', 'page');
+  revalidatePiecePages();
 
   if (failedRemoved.length > 0) {
     const verb = failedRemoved.length === 1 ? 'se pudo' : 'se pudieron';
@@ -488,4 +492,68 @@ export async function updatePiece(input: UpdatePieceInput): Promise<UpdatePieceR
   }
 
   return { ok: true, warning: null };
+}
+
+export interface UpdatePiecePriceInput {
+  id: string;
+  price: number | null;
+}
+
+export type UpdatePiecePriceResult = { ok: true } | { ok: false; error: string };
+
+export async function updatePiecePrice(
+  input: UpdatePiecePriceInput
+): Promise<UpdatePiecePriceResult> {
+  if (process.env.NODE_ENV === 'production') {
+    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  }
+
+  if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
+    return { ok: false, error: 'El identificador de la pieza no es válido.' };
+  }
+
+  const price = input.price;
+  if (
+    price != null &&
+    (typeof price !== 'number' || !Number.isFinite(price) || price < 0 || price > MAX_PRICE)
+  ) {
+    return { ok: false, error: 'El precio no es válido.' };
+  }
+
+  let supabase: SupabaseClientInstance;
+  try {
+    supabase = getSupabase();
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'No se pudo conectar con la base de datos.',
+    };
+  }
+
+  const { data: pieceRow, error: readError } = await supabase
+    .from('pieces')
+    .select('status')
+    .eq('id', input.id)
+    .maybeSingle();
+  if (readError) {
+    return { ok: false, error: 'No se pudo leer la pieza.' };
+  }
+  if (!pieceRow) {
+    return { ok: false, error: 'La pieza no existe.' };
+  }
+
+  if (price == null && pieceRow.status !== 'draft') {
+    return { ok: false, error: 'Esta pieza requiere un precio.' };
+  }
+
+  const { error: updateError } = await supabase
+    .from('pieces')
+    .update({ price })
+    .eq('id', input.id);
+  if (updateError) {
+    return { ok: false, error: 'No se pudo actualizar el precio.' };
+  }
+
+  revalidatePiecePages();
+  return { ok: true };
 }

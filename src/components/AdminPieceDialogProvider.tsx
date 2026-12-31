@@ -12,10 +12,12 @@ import {
 } from 'react';
 import type { CeramicPiece, PieceTag } from '../types/ceramic';
 import { PiecePublicationDialog } from './PiecePublicationDialog';
+import { PriceUpdateDialog } from './PriceUpdateDialog';
 
 interface PieceDialogContextValue {
   openCreate: () => void;
   openEdit: (piece: CeramicPiece) => void;
+  openPriceUpdate: (piece: CeramicPiece) => void;
   warning: string | null;
   dismissWarning: () => void;
 }
@@ -42,11 +44,14 @@ export function AdminPieceDialogProvider({
   const router = useRouter();
   const [mode, setMode] = useState<Mode | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [pricePiece, setPricePiece] = useState<CeramicPiece | null>(null);
 
   const openCreate = useCallback(() => setMode({ kind: 'create' }), []);
   const openEdit = useCallback((piece: CeramicPiece) => setMode({ kind: 'edit', piece }), []);
+  const openPriceUpdate = useCallback((piece: CeramicPiece) => setPricePiece(piece), []);
 
   const close = useCallback(() => setMode(null), []);
+  const closePriceUpdate = useCallback(() => setPricePiece(null), []);
 
   const saved = useCallback(
     (warningMessage: string | null) => {
@@ -57,11 +62,16 @@ export function AdminPieceDialogProvider({
     [router]
   );
 
+  const priceSaved = useCallback(() => {
+    router.refresh();
+    setPricePiece(null);
+  }, [router]);
+
   const dismissWarning = useCallback(() => setWarning(null), []);
 
   const value = useMemo<PieceDialogContextValue>(
-    () => ({ openCreate, openEdit, warning, dismissWarning }),
-    [openCreate, openEdit, warning, dismissWarning]
+    () => ({ openCreate, openEdit, openPriceUpdate, warning, dismissWarning }),
+    [openCreate, openEdit, openPriceUpdate, warning, dismissWarning]
   );
 
   return (
@@ -75,6 +85,9 @@ export function AdminPieceDialogProvider({
           onClose={close}
           onSaved={saved}
         />
+      )}
+      {pricePiece && (
+        <PriceUpdateDialog piece={pricePiece} onClose={closePriceUpdate} onSaved={priceSaved} />
       )}
     </PieceDialogContext.Provider>
   );

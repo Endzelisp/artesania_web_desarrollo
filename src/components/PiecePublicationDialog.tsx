@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { createPiece, updatePiece } from '../app/admin/actions';
 import { slugify } from '../lib/piece-url';
+import { decimalPlaces, parseNumeric, priceError, sanitizeNumeric } from '../lib/price';
 import type { CeramicPiece, PieceStatus, PieceTag } from '../types/ceramic';
 
 const MAX_SHORT_DESCRIPTION = 80;
@@ -68,26 +69,10 @@ const LABEL_CLASS = 'block text-xs font-medium text-gres-ink mb-1.5';
 const SECONDARY_BUTTON_CLASS =
   'inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-gres-surface border border-gres-border text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50';
 
-function sanitizeNumeric(raw: string): string {
-  return raw.replace(/-/g, '').replace(/,/g, '.');
-}
-
 // Integer fields keep what the user typed (minus the sign) so a decimal separator
 // is never silently swallowed; it is flagged as invalid instead.
 function sanitizeInteger(raw: string): string {
   return raw.replace(/-/g, '');
-}
-
-function parseNumeric(value: string): number | null {
-  const trimmed = value.trim();
-  if (trimmed === '') return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function decimalPlaces(value: string): number {
-  const dot = value.indexOf('.');
-  return dot === -1 ? 0 : value.length - dot - 1;
 }
 
 function measureError(value: string): string | null {
@@ -104,14 +89,6 @@ function weightError(value: string): string | null {
   if (parsed == null || !Number.isInteger(parsed) || parsed <= 0) {
     return 'Debe ser un número entero mayor que 0.';
   }
-  return null;
-}
-
-function priceError(value: string): string | null {
-  if (value.trim() === '') return null;
-  const parsed = parseNumeric(value);
-  if (parsed == null || parsed < 0) return 'Debe ser un número válido.';
-  if (decimalPlaces(value) > 2) return 'Máximo 2 decimales.';
   return null;
 }
 

@@ -20,7 +20,7 @@ export function RowActionsMenu({ piece }: RowActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const pieceTitle = piece.title ?? '';
   const { requestDelete } = useAdminDelete();
-  const { openEdit } = usePieceDialog();
+  const { openEdit, openPriceUpdate } = usePieceDialog();
 
   return (
     <>
@@ -67,6 +67,7 @@ export function RowActionsMenu({ piece }: RowActionsMenuProps) {
           role="menuitem"
           popoverTarget={menuId}
           popoverTargetAction="hide"
+          onClick={() => openPriceUpdate(piece)}
           className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50`}
         >
           Actualizar precio
