@@ -160,18 +160,6 @@ export function MobileHeader({
               Piezas
             </Link>
             <Link
-              href="/nosotros"
-              aria-current={currentPath === '/nosotros' ? 'page' : undefined}
-              onClick={() => setIsMenuOpen(false)}
-              className={`min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium transition-colors ${
-                currentPath === '/nosotros'
-                  ? 'bg-gres-surface text-gres-glaze font-semibold'
-                  : 'text-gres-ink hover:bg-gres-surface/70 hover:text-gres-glaze'
-              }`}
-            >
-              Nosotros
-            </Link>
-            <Link
               href="/lista-de-deseos"
               aria-current={currentPath === '/lista-de-deseos' ? 'page' : undefined}
               onClick={() => setIsMenuOpen(false)}

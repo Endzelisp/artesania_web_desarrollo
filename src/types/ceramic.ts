@@ -1,13 +1,5 @@
 export type PieceStatus = 'draft' | 'active' | 'paused' | 'reserved' | 'sold';
 
-export type SwatchClass =
-  | 'bg-[#2F7A78]'
-  | 'bg-[#2B5B84]'
-  | 'bg-[#C85A48]'
-  | 'bg-[#E5D9C5] border border-gres-border';
-
-export type BadgeClass = 'text-white/90 bg-black/20' | 'text-gres-ink bg-white/60';
-
 export interface PieceImage {
   url: string;
   imagekitFileId: string | null;
@@ -44,20 +36,6 @@ export interface CeramicPiece {
   updatedAt: string | null;
   images: PieceImage[];
   tags: PieceTag[];
-}
-
-export interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
-}
-
-export interface GlazeSample {
-  name: string;
-  finish: string;
-  description: string;
-  swatchClass: SwatchClass;
-  badgeClass: BadgeClass;
 }
 
 export type InquiryType = 'pregunta' | 'encargo-medida' | 'regalo';

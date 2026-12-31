@@ -67,15 +67,6 @@ export function Header() {
                 Piezas
               </Link>
               <Link
-                href="/nosotros"
-                aria-current={currentPath === '/nosotros' ? 'page' : undefined}
-                className={`hover:text-gres-glaze transition-colors py-1 whitespace-nowrap ${
-                  currentPath === '/nosotros' ? 'text-gres-glaze font-semibold' : ''
-                }`}
-              >
-                Nosotros
-              </Link>
-              <Link
                 href="/lista-de-deseos"
                 aria-current={currentPath === '/lista-de-deseos' ? 'page' : undefined}
                 className={`hover:text-gres-glaze transition-colors py-1 whitespace-nowrap ${
