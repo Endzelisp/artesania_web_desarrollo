@@ -13,11 +13,13 @@ import {
 import type { CeramicPiece, PieceTag } from '../types/ceramic';
 import { PiecePublicationDialog } from './PiecePublicationDialog';
 import { PriceUpdateDialog } from './PriceUpdateDialog';
+import { QuantityUpdateDialog } from './QuantityUpdateDialog';
 
 interface PieceDialogContextValue {
   openCreate: () => void;
   openEdit: (piece: CeramicPiece) => void;
   openPriceUpdate: (piece: CeramicPiece) => void;
+  openQuantityUpdate: (piece: CeramicPiece) => void;
   warning: string | null;
   dismissWarning: () => void;
 }
@@ -45,13 +47,16 @@ export function AdminPieceDialogProvider({
   const [mode, setMode] = useState<Mode | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [pricePiece, setPricePiece] = useState<CeramicPiece | null>(null);
+  const [quantityPiece, setQuantityPiece] = useState<CeramicPiece | null>(null);
 
   const openCreate = useCallback(() => setMode({ kind: 'create' }), []);
   const openEdit = useCallback((piece: CeramicPiece) => setMode({ kind: 'edit', piece }), []);
   const openPriceUpdate = useCallback((piece: CeramicPiece) => setPricePiece(piece), []);
+  const openQuantityUpdate = useCallback((piece: CeramicPiece) => setQuantityPiece(piece), []);
 
   const close = useCallback(() => setMode(null), []);
   const closePriceUpdate = useCallback(() => setPricePiece(null), []);
+  const closeQuantityUpdate = useCallback(() => setQuantityPiece(null), []);
 
   const saved = useCallback(
     (warningMessage: string | null) => {
@@ -67,11 +72,20 @@ export function AdminPieceDialogProvider({
     setPricePiece(null);
   }, [router]);
 
+  const quantitySaved = useCallback(
+    (warningMessage: string | null) => {
+      setWarning(warningMessage);
+      router.refresh();
+      setQuantityPiece(null);
+    },
+    [router]
+  );
+
   const dismissWarning = useCallback(() => setWarning(null), []);
 
   const value = useMemo<PieceDialogContextValue>(
-    () => ({ openCreate, openEdit, openPriceUpdate, warning, dismissWarning }),
-    [openCreate, openEdit, openPriceUpdate, warning, dismissWarning]
+    () => ({ openCreate, openEdit, openPriceUpdate, openQuantityUpdate, warning, dismissWarning }),
+    [openCreate, openEdit, openPriceUpdate, openQuantityUpdate, warning, dismissWarning]
   );
 
   return (
@@ -88,6 +102,13 @@ export function AdminPieceDialogProvider({
       )}
       {pricePiece && (
         <PriceUpdateDialog piece={pricePiece} onClose={closePriceUpdate} onSaved={priceSaved} />
+      )}
+      {quantityPiece && (
+        <QuantityUpdateDialog
+          piece={quantityPiece}
+          onClose={closeQuantityUpdate}
+          onSaved={quantitySaved}
+        />
       )}
     </PieceDialogContext.Provider>
   );

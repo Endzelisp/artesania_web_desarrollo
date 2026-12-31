@@ -557,3 +557,78 @@ export async function updatePiecePrice(
   revalidatePiecePages();
   return { ok: true };
 }
+
+export interface UpdatePieceQuantityInput {
+  id: string;
+  quantity: number;
+}
+
+export type UpdatePieceQuantityResult =
+  | { ok: true; warning: string | null }
+  | { ok: false; error: string };
+
+export async function updatePieceQuantity(
+  input: UpdatePieceQuantityInput
+): Promise<UpdatePieceQuantityResult> {
+  if (process.env.NODE_ENV === 'production') {
+    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  }
+
+  if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
+    return { ok: false, error: 'El identificador de la pieza no es válido.' };
+  }
+
+  const quantity = input.quantity;
+  if (
+    typeof quantity !== 'number' ||
+    !Number.isInteger(quantity) ||
+    quantity < 0 ||
+    quantity > MAX_INT
+  ) {
+    return { ok: false, error: 'La cantidad no es válida.' };
+  }
+
+  let supabase: SupabaseClientInstance;
+  try {
+    supabase = getSupabase();
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'No se pudo conectar con la base de datos.',
+    };
+  }
+
+  const { data: pieceRow, error: readError } = await supabase
+    .from('pieces')
+    .select('status, quantity')
+    .eq('id', input.id)
+    .maybeSingle();
+  if (readError) {
+    return { ok: false, error: 'No se pudo leer la pieza.' };
+  }
+  if (!pieceRow) {
+    return { ok: false, error: 'La pieza no existe.' };
+  }
+
+  // The server derives the status from the current row, never from the client.
+  let nextStatus: PieceStatus = pieceRow.status;
+  if (quantity === 0 && (pieceRow.status === 'active' || pieceRow.status === 'reserved')) {
+    nextStatus = 'paused';
+  }
+
+  const warning =
+    pieceRow.status === 'paused' && pieceRow.quantity === 0 && quantity > 0
+      ? 'La pieza sigue pausada. Actívala desde «Editar».'
+      : null;
+
+  const { error: updateError } = await supabase
+    .from('pieces')
+    .update({ quantity, status: nextStatus })
+    .eq('id', input.id);
+  if (updateError) {
+    return { ok: false, error: 'No se pudo actualizar la cantidad.' };
+  }
+
+  revalidatePiecePages();
+  return { ok: true, warning };
+}

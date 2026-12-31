@@ -16,6 +16,7 @@ import {
 import { createPiece, updatePiece } from '../app/admin/actions';
 import { slugify } from '../lib/piece-url';
 import { decimalPlaces, parseNumeric, priceError, sanitizeNumeric } from '../lib/price';
+import { quantityError, sanitizeInteger } from '../lib/quantity';
 import type { CeramicPiece, PieceStatus, PieceTag } from '../types/ceramic';
 
 const MAX_SHORT_DESCRIPTION = 80;
@@ -69,12 +70,6 @@ const LABEL_CLASS = 'block text-xs font-medium text-gres-ink mb-1.5';
 const SECONDARY_BUTTON_CLASS =
   'inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-gres-surface border border-gres-border text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50';
 
-// Integer fields keep what the user typed (minus the sign) so a decimal separator
-// is never silently swallowed; it is flagged as invalid instead.
-function sanitizeInteger(raw: string): string {
-  return raw.replace(/-/g, '');
-}
-
 function measureError(value: string): string | null {
   if (value.trim() === '') return null;
   const parsed = parseNumeric(value);
@@ -88,15 +83,6 @@ function weightError(value: string): string | null {
   const parsed = parseNumeric(value);
   if (parsed == null || !Number.isInteger(parsed) || parsed <= 0) {
     return 'Debe ser un número entero mayor que 0.';
-  }
-  return null;
-}
-
-function quantityError(value: string): string | null {
-  if (value.trim() === '') return null;
-  const parsed = parseNumeric(value);
-  if (parsed == null || !Number.isInteger(parsed) || parsed < 0) {
-    return 'Debe ser un número entero.';
   }
   return null;
 }
