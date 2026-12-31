@@ -31,7 +31,9 @@ export interface CreatePieceInput {
   tags: string[];
 }
 
-export type CreatePieceResult = { ok: true } | { ok: false; error: string };
+export type CreatePieceResult =
+  | { ok: true; warning: null }
+  | { ok: false; error: string };
 
 interface NormalizedPiece {
   title: string | null;
@@ -85,7 +87,7 @@ function asPrice(value: unknown): number | null | typeof INVALID {
   return value;
 }
 
-function validate(input: CreatePieceInput): Validated {
+function validate(input: CreatePieceInput, allowSold: boolean): Validated {
   const title = asText(input.title);
   const shortDescription = asText(input.shortDescription);
   const description = asText(input.description);
@@ -118,10 +120,10 @@ function validate(input: CreatePieceInput): Validated {
   if (weightGrams === INVALID) return { ok: false, error: 'El peso no es válido.' };
 
   const status = input.status;
-  if (
-    typeof status !== 'string' ||
-    (status !== 'draft' && status !== 'active' && status !== 'paused' && status !== 'reserved')
-  ) {
+  const allowedStatuses = allowSold
+    ? ['draft', 'active', 'paused', 'reserved', 'sold']
+    : ['draft', 'active', 'paused', 'reserved'];
+  if (typeof status !== 'string' || !allowedStatuses.includes(status)) {
     return { ok: false, error: 'El estado no es válido.' };
   }
 
@@ -225,7 +227,7 @@ export async function createPiece(input: CreatePieceInput): Promise<CreatePieceR
     return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
   }
 
-  const result = validate(input);
+  const result = validate(input, false);
   if (!result.ok) {
     // The client uploads photos before calling this action; drop them if the
     // payload does not pass server validation.
@@ -277,7 +279,7 @@ export async function createPiece(input: CreatePieceInput): Promise<CreatePieceR
     }
 
     revalidatePath('/admin');
-    return { ok: true };
+    return { ok: true, warning: null };
   } catch (error) {
     // Roll the piece back (images and tags cascade) and drop the uploaded files
     // so a failure leaves no partial piece or orphaned photos behind.
@@ -369,6 +371,119 @@ export async function deletePieces(ids: string[]): Promise<DeletePiecesResult> {
     return {
       ok: true,
       warning: `${subject} ${verb}, pero quedaron fotos sin borrar en ImageKit de ${names.join(', ')}.`,
+    };
+  }
+
+  return { ok: true, warning: null };
+}
+
+export interface UpdatePieceInput extends CreatePieceInput {
+  id: string;
+}
+
+export type UpdatePieceResult =
+  | { ok: true; warning: string | null }
+  | { ok: false; error: string };
+
+function rawPhotoFileIds(photos: unknown): string[] {
+  if (!Array.isArray(photos)) return [];
+  return photos
+    .map((photo) =>
+      photo && typeof photo === 'object' && 'fileId' in photo
+        ? (photo as { fileId: unknown }).fileId
+        : null
+    )
+    .filter((fileId): fileId is string => typeof fileId === 'string' && fileId !== '');
+}
+
+export async function updatePiece(input: UpdatePieceInput): Promise<UpdatePieceResult> {
+  if (process.env.NODE_ENV === 'production') {
+    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  }
+
+  if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
+    return { ok: false, error: 'El identificador de la pieza no es válido.' };
+  }
+
+  let supabase: SupabaseClientInstance;
+  try {
+    supabase = getSupabase();
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'No se pudo conectar con la base de datos.',
+    };
+  }
+
+  // Read the current file ids BEFORE any write so we can tell which photos are
+  // new uploads and which are removed, without trusting the client.
+  const { data: existingImages, error: readError } = await supabase
+    .from('piece_images')
+    .select('imagekit_file_id')
+    .eq('piece_id', input.id);
+  if (readError) {
+    return { ok: false, error: 'No se pudieron leer las fotos actuales de la pieza.' };
+  }
+  const oldFileIds = new Set(
+    (existingImages ?? [])
+      .map((image) => image.imagekit_file_id)
+      .filter((fileId): fileId is string => fileId != null)
+  );
+
+  const result = validate(input, true);
+  if (!result.ok) {
+    const added = rawPhotoFileIds(input.photos).filter((fileId) => !oldFileIds.has(fileId));
+    await Promise.allSettled(added.map((fileId) => deleteImageKitFile(fileId)));
+    return { ok: false, error: result.error };
+  }
+
+  const newFileIds = result.photos.map((photo) => photo.fileId);
+  const newFileIdSet = new Set(newFileIds);
+  const added = newFileIds.filter((fileId) => !oldFileIds.has(fileId));
+  const removed = [...oldFileIds].filter((fileId) => !newFileIdSet.has(fileId));
+
+  const { error: rpcError } = await supabase.rpc('update_piece', {
+    p_id: input.id,
+    p_title: result.piece.title,
+    p_short_description: result.piece.short_description,
+    p_description: result.piece.description,
+    p_price: result.piece.price,
+    p_quantity: result.piece.quantity,
+    p_height_cm: result.piece.height_cm,
+    p_width_cm: result.piece.width_cm,
+    p_depth_cm: result.piece.depth_cm,
+    p_diameter_cm: result.piece.diameter_cm,
+    p_weight_g: result.piece.weight_g,
+    p_status: result.piece.status,
+    p_photos: result.photos.map((photo) => ({ url: photo.url, file_id: photo.fileId })),
+    p_tags: result.tags,
+  });
+
+  if (rpcError) {
+    // The piece is unchanged (the function rolled back); drop the new uploads.
+    await Promise.allSettled(added.map((fileId) => deleteImageKitFile(fileId)));
+    return { ok: false, error: 'No se pudo guardar la pieza.' };
+  }
+
+  // Database updated: now delete the removed photos from ImageKit.
+  const removedResults = await Promise.allSettled(
+    removed.map((fileId) => deleteImageKitFile(fileId))
+  );
+  const failedRemoved = removed.filter((_, index) => removedResults[index].status === 'rejected');
+
+  revalidatePath('/admin');
+  revalidatePath('/piezas', 'page');
+  revalidatePath('/piezas/[slugAndId]', 'page');
+  revalidatePath('/', 'page');
+  revalidatePath('/lista-de-deseos', 'page');
+  revalidatePath('/encuentra-tu-pieza', 'page');
+
+  if (failedRemoved.length > 0) {
+    const verb = failedRemoved.length === 1 ? 'se pudo' : 'se pudieron';
+    const noun = failedRemoved.length === 1 ? 'foto' : 'fotos';
+    return {
+      ok: true,
+      warning: `Se guardaron los cambios, pero no ${verb} borrar ${failedRemoved.length} ${noun} de ImageKit.`,
     };
   }
 

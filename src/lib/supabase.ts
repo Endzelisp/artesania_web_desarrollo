@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { PieceStatus } from '../types/ceramic';
 import type { PieceImageRow, PieceRow, PieceTagRow, TagRow } from '../types/piece-row';
 
 type RowTable<T> = {
@@ -19,7 +20,27 @@ export type Database = {
       piece_tags: RowTable<PieceTagRow>;
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      update_piece: {
+        Args: {
+          p_id: string;
+          p_title: string | null;
+          p_short_description: string | null;
+          p_description: string | null;
+          p_price: number | null;
+          p_quantity: number;
+          p_height_cm: number | null;
+          p_width_cm: number | null;
+          p_depth_cm: number | null;
+          p_diameter_cm: number | null;
+          p_weight_g: number | null;
+          p_status: PieceStatus;
+          p_photos: Array<{ url: string; file_id: string }>;
+          p_tags: Array<{ name: string; slug: string }>;
+        };
+        Returns: undefined;
+      };
+    };
   };
 };
 

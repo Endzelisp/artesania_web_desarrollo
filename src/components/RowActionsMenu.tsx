@@ -3,21 +3,24 @@
 import { MoreHorizontal, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useAdminDelete } from './AdminDeleteProvider';
+import { usePieceDialog } from './AdminPieceDialogProvider';
+import type { CeramicPiece } from '../types/ceramic';
 
 interface RowActionsMenuProps {
-  pieceId: string;
-  pieceTitle: string;
+  piece: CeramicPiece;
 }
 
 const MENU_ITEM_CLASS =
   'w-full flex items-center gap-2.5 px-3 py-2.5 min-h-11 rounded-lg text-left text-sm font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2';
 
-export function RowActionsMenu({ pieceId, pieceTitle }: RowActionsMenuProps) {
+export function RowActionsMenu({ piece }: RowActionsMenuProps) {
   const rawId = useId();
   const menuId = `acciones-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`;
   const anchorName = `--${menuId}`;
   const [open, setOpen] = useState(false);
+  const pieceTitle = piece.title ?? '';
   const { requestDelete } = useAdminDelete();
+  const { openEdit } = usePieceDialog();
 
   return (
     <>
@@ -54,6 +57,7 @@ export function RowActionsMenu({ pieceId, pieceTitle }: RowActionsMenuProps) {
           role="menuitem"
           popoverTarget={menuId}
           popoverTargetAction="hide"
+          onClick={() => openEdit(piece)}
           className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50`}
         >
           Editar
@@ -85,7 +89,7 @@ export function RowActionsMenu({ pieceId, pieceTitle }: RowActionsMenuProps) {
           popoverTarget={menuId}
           popoverTargetAction="hide"
           onClick={() =>
-            requestDelete([pieceId], pieceTitle.trim() ? `«${pieceTitle}»` : 'la pieza')
+            requestDelete([piece.id], pieceTitle.trim() ? `«${pieceTitle}»` : 'la pieza')
           }
           className={`${MENU_ITEM_CLASS} text-gres-heart hover:bg-gres-heart/10 focus-visible:ring-gres-heart/50`}
         >

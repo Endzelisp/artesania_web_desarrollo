@@ -1,0 +1,116 @@
+'use client';
+
+import { Plus, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { CeramicPiece, PieceTag } from '../types/ceramic';
+import { PiecePublicationDialog } from './PiecePublicationDialog';
+
+interface PieceDialogContextValue {
+  openCreate: () => void;
+  openEdit: (piece: CeramicPiece) => void;
+  warning: string | null;
+  dismissWarning: () => void;
+}
+
+const PieceDialogContext = createContext<PieceDialogContextValue | null>(null);
+
+export function usePieceDialog(): PieceDialogContextValue {
+  const context = useContext(PieceDialogContext);
+  if (!context) {
+    throw new Error('usePieceDialog debe usarse dentro de AdminPieceDialogProvider');
+  }
+  return context;
+}
+
+type Mode = { kind: 'create' } | { kind: 'edit'; piece: CeramicPiece };
+
+export function AdminPieceDialogProvider({
+  tags,
+  children,
+}: {
+  tags: PieceTag[];
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
+
+  const openCreate = useCallback(() => setMode({ kind: 'create' }), []);
+  const openEdit = useCallback((piece: CeramicPiece) => setMode({ kind: 'edit', piece }), []);
+
+  const close = useCallback(() => setMode(null), []);
+
+  const saved = useCallback(
+    (warningMessage: string | null) => {
+      setWarning(warningMessage);
+      router.refresh();
+      setMode(null);
+    },
+    [router]
+  );
+
+  const dismissWarning = useCallback(() => setWarning(null), []);
+
+  const value = useMemo<PieceDialogContextValue>(
+    () => ({ openCreate, openEdit, warning, dismissWarning }),
+    [openCreate, openEdit, warning, dismissWarning]
+  );
+
+  return (
+    <PieceDialogContext.Provider value={value}>
+      {children}
+      {mode && (
+        <PiecePublicationDialog
+          key={mode.kind === 'edit' ? `edit-${mode.piece.id}` : 'create'}
+          tags={tags}
+          piece={mode.kind === 'edit' ? mode.piece : null}
+          onClose={close}
+          onSaved={saved}
+        />
+      )}
+    </PieceDialogContext.Provider>
+  );
+}
+
+export function NewPublicationButton() {
+  const { openCreate } = usePieceDialog();
+  return (
+    <button
+      type="button"
+      onClick={openCreate}
+      className="inline-flex items-center gap-2 min-h-11 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+    >
+      <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+      <span>Nueva Publicación</span>
+    </button>
+  );
+}
+
+export function PieceDialogWarning() {
+  const { warning, dismissWarning } = usePieceDialog();
+  if (!warning) return null;
+  return (
+    <div
+      role="alert"
+      className="flex items-start gap-3 p-3 rounded-2xl bg-gres-heart/10 border border-gres-heart/30 text-sm text-gres-ink"
+    >
+      <p className="flex-1 min-w-0">{warning}</p>
+      <button
+        type="button"
+        onClick={dismissWarning}
+        aria-label="Cerrar aviso"
+        className="inline-flex items-center justify-center w-11 h-11 shrink-0 -m-2 rounded-full text-gres-muted hover:text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+      >
+        <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}

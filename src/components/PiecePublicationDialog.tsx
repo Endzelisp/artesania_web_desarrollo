@@ -1,11 +1,11 @@
 'use client';
 
-import { upload } from '@imagekit/next';
-import { ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, X } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { upload } from '@imagekit/javascript';
+import { ChevronLeft, ChevronRight, ImagePlus, Loader2, X } from 'lucide-react';
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -13,9 +13,9 @@ import {
   type FormEvent,
   type SyntheticEvent,
 } from 'react';
-import { createPiece } from '../app/admin/actions';
+import { createPiece, updatePiece } from '../app/admin/actions';
 import { slugify } from '../lib/piece-url';
-import type { PieceStatus, PieceTag } from '../types/ceramic';
+import type { CeramicPiece, PieceStatus, PieceTag } from '../types/ceramic';
 
 const MAX_SHORT_DESCRIPTION = 80;
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -26,8 +26,9 @@ type DraftStatus = 'active' | 'paused' | 'reserved';
 
 interface PhotoItem {
   id: string;
-  file: File;
+  file: File | null;
   url: string;
+  imagekitFileId: string | null;
 }
 
 interface UploadAuth {
@@ -36,6 +37,29 @@ interface UploadAuth {
   signature: string;
   publicKey: string;
   folder: string;
+}
+
+interface PiecePublicationDialogProps {
+  tags: PieceTag[];
+  piece: CeramicPiece | null;
+  onClose: () => void;
+  onSaved: (warning: string | null) => void;
+}
+
+interface InitialForm {
+  title: string;
+  shortDescription: string;
+  description: string;
+  price: string;
+  quantity: string;
+  heightCm: string;
+  widthCm: string;
+  depthCm: string;
+  diameterCm: string;
+  weightGrams: string;
+  status: DraftStatus | null;
+  tagIds: string[];
+  photos: PhotoItem[];
 }
 
 const INPUT_CLASS =
@@ -123,35 +147,104 @@ async function deleteUploadedFile(fileId: string): Promise<void> {
   }
 }
 
-export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
+function numberToString(value: number | null): string {
+  return value == null ? '' : String(value);
+}
+
+function photoKey(photo: PhotoItem): string {
+  return photo.file ? photo.id : photo.imagekitFileId ?? photo.url;
+}
+
+function buildInitialForm(piece: CeramicPiece | null): InitialForm {
+  const status: DraftStatus | null =
+    piece == null
+      ? 'active'
+      : piece.status === 'sold'
+        ? null
+        : piece.status === 'draft'
+          ? 'active'
+          : piece.status;
+
+  return {
+    title: piece?.title ?? '',
+    shortDescription: piece?.shortDescription ?? '',
+    description: piece?.description ?? '',
+    price: piece?.price == null ? '' : String(piece.price),
+    quantity: piece == null ? '1' : String(piece.quantity),
+    heightCm: numberToString(piece?.dimensions.heightCm ?? null),
+    widthCm: numberToString(piece?.dimensions.widthCm ?? null),
+    depthCm: numberToString(piece?.dimensions.depthCm ?? null),
+    diameterCm: numberToString(piece?.dimensions.diameterCm ?? null),
+    weightGrams: numberToString(piece?.weightGrams ?? null),
+    status,
+    tagIds: piece?.tags.map((tag) => tag.id) ?? [],
+    photos:
+      piece?.images.map((image, index) => ({
+        id: `existing-${index}`,
+        file: null,
+        url: image.url,
+        imagekitFileId: image.imagekitFileId,
+      })) ?? [],
+  };
+}
+
+function toSignature(f: {
+  title: string;
+  shortDescription: string;
+  description: string;
+  price: string;
+  quantity: string;
+  heightCm: string;
+  widthCm: string;
+  depthCm: string;
+  diameterCm: string;
+  weightGrams: string;
+  status: DraftStatus | null;
+  tagIds: string[];
+  photoKeys: string[];
+}): string {
+  return JSON.stringify(f);
+}
+
+export function PiecePublicationDialog({
+  tags,
+  piece,
+  onClose,
+  onSaved,
+}: PiecePublicationDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const photoIdRef = useRef(0);
   const tagIdRef = useRef(0);
   const dragSourceRef = useRef<number | null>(null);
-  const router = useRouter();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const isEditing = piece !== null;
+  const originalStatus: PieceStatus | null = piece?.status ?? null;
+  const isNonDraftEdit = isEditing && originalStatus !== 'draft';
+  const canBeDraft = !isEditing || originalStatus === 'draft';
+
+  const initial = useMemo(() => buildInitialForm(piece), [piece]);
+
   const [confirmingClose, setConfirmingClose] = useState(false);
   const [dragOver, setDragOver] = useState(false);
 
-  const [title, setTitle] = useState('');
-  const [shortDescription, setShortDescription] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [quantity, setQuantity] = useState('1');
-  const [heightCm, setHeightCm] = useState('');
-  const [widthCm, setWidthCm] = useState('');
-  const [depthCm, setDepthCm] = useState('');
-  const [diameterCm, setDiameterCm] = useState('');
-  const [weightGrams, setWeightGrams] = useState('');
-  const [status, setStatus] = useState<DraftStatus>('active');
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const [title, setTitle] = useState(initial.title);
+  const [shortDescription, setShortDescription] = useState(initial.shortDescription);
+  const [description, setDescription] = useState(initial.description);
+  const [price, setPrice] = useState(initial.price);
+  const [quantity, setQuantity] = useState(initial.quantity);
+  const [heightCm, setHeightCm] = useState(initial.heightCm);
+  const [widthCm, setWidthCm] = useState(initial.widthCm);
+  const [depthCm, setDepthCm] = useState(initial.depthCm);
+  const [diameterCm, setDiameterCm] = useState(initial.diameterCm);
+  const [weightGrams, setWeightGrams] = useState(initial.weightGrams);
+  const [status, setStatus] = useState<DraftStatus | null>(initial.status);
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(initial.tagIds);
   const [customTags, setCustomTags] = useState<PieceTag[]>([]);
   const [newTagName, setNewTagName] = useState('');
   const [tagMessage, setTagMessage] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>(initial.photos);
   const [rejectedMessage, setRejectedMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -161,7 +254,8 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
 
   const quantityValue = parseNumeric(quantity);
   const isOutOfStock = quantity.trim() !== '' && quantityValue === 0;
-  const effectiveStatus: DraftStatus = isOutOfStock ? 'paused' : status;
+  const effectiveStatus: DraftStatus | null =
+    status === null ? null : isOutOfStock ? 'paused' : status;
 
   const heightErrorMsg = measureError(heightCm);
   const widthErrorMsg = measureError(widthCm);
@@ -189,24 +283,49 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
 
   const canPublish = !hasInvalidValues && missingReasons.length === 0;
 
-  const isDirty =
-    title !== '' ||
-    shortDescription !== '' ||
-    description !== '' ||
-    price !== '' ||
-    quantity !== '1' ||
-    heightCm !== '' ||
-    widthCm !== '' ||
-    depthCm !== '' ||
-    diameterCm !== '' ||
-    weightGrams !== '' ||
-    selectedTagIds.length > 0 ||
-    customTags.length > 0 ||
-    status !== 'active' ||
-    photos.length > 0;
+  const initialSignature = useMemo(
+    () =>
+      toSignature({
+        title: initial.title,
+        shortDescription: initial.shortDescription,
+        description: initial.description,
+        price: initial.price,
+        quantity: initial.quantity,
+        heightCm: initial.heightCm,
+        widthCm: initial.widthCm,
+        depthCm: initial.depthCm,
+        diameterCm: initial.diameterCm,
+        weightGrams: initial.weightGrams,
+        status: initial.status,
+        tagIds: [...initial.tagIds].sort(),
+        photoKeys: initial.photos.map(photoKey),
+      }),
+    [initial]
+  );
+
+  const currentSignature = toSignature({
+    title,
+    shortDescription,
+    description,
+    price,
+    quantity,
+    heightCm,
+    widthCm,
+    depthCm,
+    diameterCm,
+    weightGrams,
+    status,
+    tagIds: [...selectedTagIds].sort(),
+    photoKeys: photos.map(photoKey),
+  });
+
+  const isDirty = currentSignature !== initialSignature;
 
   useEffect(() => {
-    if (!isOpen) return;
+    dialogRef.current?.showModal();
+  }, []);
+
+  useEffect(() => {
     const prevent = (event: Event) => event.preventDefault();
     window.addEventListener('dragover', prevent);
     window.addEventListener('drop', prevent);
@@ -214,41 +333,18 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
       window.removeEventListener('dragover', prevent);
       window.removeEventListener('drop', prevent);
     };
-  }, [isOpen]);
+  }, []);
 
   const clearPhotos = () => {
-    photos.forEach((photo) => URL.revokeObjectURL(photo.url));
+    photos.forEach((photo) => {
+      if (photo.file) URL.revokeObjectURL(photo.url);
+    });
     setPhotos([]);
-  };
-
-  const openModal = () => {
-    dialogRef.current?.showModal();
-    setIsOpen(true);
-  };
-
-  const resetForm = () => {
-    setTitle('');
-    setShortDescription('');
-    setDescription('');
-    setPrice('');
-    setQuantity('1');
-    setHeightCm('');
-    setWidthCm('');
-    setDepthCm('');
-    setDiameterCm('');
-    setWeightGrams('');
-    setStatus('active');
-    setSelectedTagIds([]);
-    setCustomTags([]);
-    setNewTagName('');
-    setTagMessage(null);
-    setRejectedMessage(null);
-    setSaveError(null);
-    setSaveMessage(null);
   };
 
   const closeModal = () => {
     dialogRef.current?.close();
+    onClose();
   };
 
   const requestClose = () => {
@@ -260,7 +356,6 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   const discardAndClose = () => {
     if (saving) return;
     clearPhotos();
-    resetForm();
     setConfirmingClose(false);
     closeModal();
   };
@@ -308,6 +403,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
         id: `photo-${++photoIdRef.current}`,
         file,
         url: URL.createObjectURL(file),
+        imagekitFileId: null,
       }));
       setPhotos((prev) => [...prev, ...added]);
     }
@@ -329,7 +425,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
     if (saving) return;
     setPhotos((prev) => {
       const photo = prev[index];
-      if (photo) URL.revokeObjectURL(photo.url);
+      if (photo && photo.file) URL.revokeObjectURL(photo.url);
       return prev.filter((_, i) => i !== index);
     });
   };
@@ -389,14 +485,25 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   const uploadPhotos = async (): Promise<Array<{ url: string; fileId: string }>> => {
-    const uploaded: Array<{ url: string; fileId: string }> = [];
+    const result: Array<{ url: string; fileId: string }> = [];
+    const uploadedNew: string[] = [];
+    const newCount = photos.filter((photo) => photo.file).length;
+    let newIndex = 0;
+
     try {
-      for (let index = 0; index < photos.length; index += 1) {
-        setSaveMessage(`Subiendo foto ${index + 1} de ${photos.length}…`);
+      for (const photo of photos) {
+        if (!photo.file) {
+          if (photo.imagekitFileId && photo.url) {
+            result.push({ url: photo.url, fileId: photo.imagekitFileId });
+          }
+          continue;
+        }
+        newIndex += 1;
+        setSaveMessage(`Subiendo foto ${newIndex} de ${newCount}…`);
         const auth = await requestUploadAuth();
-        const result = await upload({
-          file: photos[index].file,
-          fileName: photos[index].file.name,
+        const uploaded = await upload({
+          file: photo.file,
+          fileName: photo.file.name,
           folder: auth.folder,
           publicKey: auth.publicKey,
           token: auth.token,
@@ -404,15 +511,16 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
           signature: auth.signature,
           useUniqueFileName: true,
         });
-        if (!result.url || !result.fileId) {
+        if (!uploaded.url || !uploaded.fileId) {
           throw new Error('La subida de una foto no devolvió los datos esperados.');
         }
-        uploaded.push({ url: result.url, fileId: result.fileId });
+        result.push({ url: uploaded.url, fileId: uploaded.fileId });
+        uploadedNew.push(uploaded.fileId);
       }
-      return uploaded;
+      return result;
     } catch (error) {
-      // No server call happened yet: remove the photos uploaded during this attempt.
-      await Promise.allSettled(uploaded.map((photo) => deleteUploadedFile(photo.fileId)));
+      // No server call happened yet: remove only the photos uploaded this attempt.
+      await Promise.allSettled(uploadedNew.map((fileId) => deleteUploadedFile(fileId)));
       throw error;
     }
   };
@@ -426,7 +534,20 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
       return;
     }
 
-    const finalStatus: PieceStatus = canPublish ? effectiveStatus : 'draft';
+    if (isNonDraftEdit && !canPublish) {
+      setSaveError(
+        `Falta: ${missingReasons.join(', ')}. Una pieza publicada no puede quedar incompleta.`
+      );
+      return;
+    }
+
+    const finalStatus: PieceStatus =
+      status === null
+        ? (originalStatus ?? 'sold')
+        : canPublish
+          ? (isOutOfStock ? 'paused' : status)
+          : 'draft';
+
     setSaving(true);
     setSaveError(null);
 
@@ -434,7 +555,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
       const uploadedPhotos = await uploadPhotos();
       setSaveMessage('Guardando la pieza…');
 
-      const result = await createPiece({
+      const payload = {
         title,
         shortDescription,
         description,
@@ -451,16 +572,18 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
           .map((id) => allTags.find((tag) => tag.id === id))
           .filter((tag): tag is PieceTag => tag != null)
           .map((tag) => tag.name),
-      });
+      };
+
+      const result = piece
+        ? await updatePiece({ id: piece.id, ...payload })
+        : await createPiece(payload);
 
       if (!result.ok) {
         throw new Error(result.error);
       }
 
-      router.refresh();
       clearPhotos();
-      resetForm();
-      closeModal();
+      onSaved(result.warning);
     } catch (error) {
       setSaveError(
         error instanceof Error ? error.message : 'No se pudo guardar la pieza. Inténtalo de nuevo.'
@@ -472,30 +595,16 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
   };
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={openModal}
-        className="inline-flex items-center gap-2 min-h-11 px-5 py-2.5 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
-      >
-        <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-        <span>Nueva Publicación</span>
-      </button>
-
-      <dialog
-        ref={dialogRef}
-        onCancel={handleCancel}
-        onClose={() => {
-          setIsOpen(false);
-          setConfirmingClose(false);
-        }}
-        aria-labelledby={titleId}
-        className="m-0 w-full max-w-none max-h-none h-[100dvh] p-0 border border-gres-border bg-gres-bg text-gres-ink overflow-hidden [&::backdrop]:bg-gres-ink/40 [&::backdrop]:backdrop-blur-xs sm:h-[90dvh] sm:w-[min(64rem,96vw)] sm:rounded-2xl sm:m-auto sm:shadow-ceramic"
-      >
-        <div className="flex h-full flex-col">
+    <dialog
+      ref={dialogRef}
+      onCancel={handleCancel}
+      aria-labelledby={titleId}
+      className="m-0 w-full max-w-none max-h-none h-[100dvh] p-0 border border-gres-border bg-gres-bg text-gres-ink overflow-hidden [&::backdrop]:bg-gres-ink/40 [&::backdrop]:backdrop-blur-xs sm:h-[90dvh] sm:w-[min(64rem,96vw)] sm:rounded-2xl sm:m-auto sm:shadow-ceramic"
+    >
+      <div className="flex h-full flex-col">
         <header className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-gres-border">
           <h2 id={titleId} className="font-serif text-xl sm:text-2xl font-normal text-gres-ink">
-            Nueva publicación
+            {isEditing ? 'Editar publicación' : 'Nueva publicación'}
           </h2>
           <button
             type="button"
@@ -512,7 +621,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-6 py-10">
             <p className="font-serif text-xl text-gres-ink">¿Descartar los cambios?</p>
             <p className="text-sm text-gres-muted max-w-sm">
-              Los datos que has introducido se perderán.
+              Los datos que has modificado se perderán.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
@@ -607,7 +716,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                             <div className="relative aspect-square bg-gres-elevated">
                               <img
                                 src={photo.url}
-                                alt={photo.file.name}
+                                alt={photo.file?.name ?? `Foto ${index + 1}`}
                                 className="w-full h-full object-cover"
                               />
                               {index === 0 && (
@@ -638,7 +747,7 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                               <button
                                 type="button"
                                 onClick={() => removePhoto(index)}
-                                aria-label={`Quitar ${photo.file.name}`}
+                                aria-label={`Quitar ${photo.file?.name ?? `foto ${index + 1}`}`}
                                 className="flex-1 flex items-center justify-center min-h-11 text-gres-heart hover:bg-gres-heart/10 transition-colors cursor-pointer border-l border-gres-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-heart/50"
                               >
                                 <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -971,6 +1080,11 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                         );
                       })}
                     </div>
+                    {isEditing && originalStatus === 'sold' && status === null && (
+                      <p className="mt-1.5 text-xs text-gres-muted">
+                        Estado actual: Vendida. Elige otro estado si quieres cambiarlo.
+                      </p>
+                    )}
                     {isOutOfStock && (
                       <p className="mt-1.5 text-xs text-gres-muted">
                         Sin stock: el estado queda fijado en Pausada.
@@ -1010,13 +1124,16 @@ export function NewPublicationDialog({ tags }: { tags: PieceTag[] }) {
                 disabled={saving}
                 className="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-gres-glaze text-gres-bg text-sm font-medium hover:bg-gres-glazeDark transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-gres-glaze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
               >
-                {saving ? 'Guardando…' : canPublish ? 'Guardar' : 'Guardar borrador'}
+                {saving
+                  ? 'Guardando…'
+                  : canBeDraft && !canPublish
+                    ? 'Guardar borrador'
+                    : 'Guardar'}
               </button>
             </footer>
           </form>
         )}
-        </div>
-      </dialog>
-    </>
+      </div>
+    </dialog>
   );
 }
