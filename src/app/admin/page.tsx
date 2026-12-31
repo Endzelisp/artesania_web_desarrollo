@@ -1,4 +1,3 @@
-import { Image as ImageIcon } from 'lucide-react';
 import {
   AdminDeleteBar,
   AdminDeleteProvider,
@@ -10,6 +9,7 @@ import {
   NewPublicationButton,
   PieceDialogWarning,
 } from '../../components/AdminPieceDialogProvider';
+import { PieceThumbnail } from '../../components/PieceThumbnail';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
 import { getAdminPieces, getAllTags } from '../../lib/pieces';
 import type { PieceStatus } from '../../types/ceramic';
@@ -107,6 +107,10 @@ export default async function AdminRoutePage() {
                     {pieces.map((piece, index) => {
                       const isLast = index === pieces.length - 1;
                       const cellBorder = isLast ? '' : 'border-b border-gres-border';
+                      const coverUrl = piece.images[0]?.url ?? null;
+                      const thumbnailSrc = coverUrl
+                        ? `${coverUrl}${coverUrl.includes('?') ? '&' : '?'}tr=w-80,h-80,c-at_max`
+                        : null;
                       return (
                         <tr
                           key={piece.id}
@@ -117,13 +121,7 @@ export default async function AdminRoutePage() {
                           </td>
                           <td className={`px-4 align-middle ${cellBorder}`}>
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-10 h-10 shrink-0 rounded-lg bg-gres-elevated border border-gres-border flex items-center justify-center text-gres-muted">
-                                <ImageIcon
-                                  className="w-5 h-5"
-                                  strokeWidth={1.75}
-                                  aria-hidden="true"
-                                />
-                              </span>
+                              <PieceThumbnail src={thumbnailSrc} />
                               <span className="min-w-0 flex-1 truncate text-gres-ink font-medium">
                                 {piece.title ?? '—'}
                               </span>
