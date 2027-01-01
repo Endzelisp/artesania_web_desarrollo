@@ -1,33 +1,14 @@
 'use client';
 
 import { Eye, EyeOff } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { useStorefront } from './StorefrontProvider';
+import { useActionState, useState } from 'react';
+import { login, type LoginState } from '../app/login/actions';
 
-const TEMP_USER = 'admin';
-const TEMP_PASS = '1234';
+const INITIAL_STATE: LoginState = { ok: true };
 
 export function AdminLoginForm() {
-  const { loginAdmin } = useStorefront();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [state, formAction, isPending] = useActionState(login, INITIAL_STATE);
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (username.trim() === TEMP_USER && password === TEMP_PASS) {
-      loginAdmin();
-      setErrorMessage(null);
-      setUsername('');
-      setPassword('');
-      setShowPassword(false);
-      return;
-    }
-
-    setErrorMessage('Usuario o contraseña incorrectos. Verifica los datos e intenta de nuevo.');
-  };
 
   return (
     <section
@@ -43,39 +24,28 @@ export function AdminLoginForm() {
             Administración del taller
           </h1>
           <p className="text-sm text-gres-muted leading-relaxed">
-            Ingresa tus credenciales para acceder al espacio de gestión de la tienda.
+            Ingresa tu correo y contraseña para acceder al espacio de gestión de la tienda.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form action={formAction} className="space-y-4" noValidate>
           <div>
-            <label
-              htmlFor="adminUsername"
-              className="block text-xs font-medium text-gres-ink mb-1.5"
-            >
-              Usuario
+            <label htmlFor="adminEmail" className="block text-xs font-medium text-gres-ink mb-1.5">
+              Correo electrónico
             </label>
             <input
-              id="adminUsername"
-              name="username"
-              type="text"
-              autoComplete="username"
+              id="adminEmail"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-                if (errorMessage) setErrorMessage(null);
-              }}
-              placeholder="admin"
+              placeholder="taller@ejemplo.com"
               className="w-full px-3.5 py-2.5 rounded-xl bg-gres-bg border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/55 focus:outline-none focus:border-gres-glaze focus-visible:ring-2 focus-visible:ring-gres-glaze/30"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="adminPassword"
-              className="block text-xs font-medium text-gres-ink mb-1.5"
-            >
+            <label htmlFor="adminPassword" className="block text-xs font-medium text-gres-ink mb-1.5">
               Contraseña
             </label>
             <div className="relative">
@@ -85,11 +55,6 @@ export function AdminLoginForm() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  if (errorMessage) setErrorMessage(null);
-                }}
                 placeholder="••••"
                 className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-gres-bg border border-gres-border text-sm text-gres-ink placeholder:text-gres-muted/55 focus:outline-none focus:border-gres-glaze focus-visible:ring-2 focus-visible:ring-gres-glaze/30"
               />
@@ -108,20 +73,21 @@ export function AdminLoginForm() {
             </div>
           </div>
 
-          {errorMessage && (
+          {!state.ok && (
             <p
               role="alert"
               className="p-3 rounded-xl bg-gres-heart/10 border border-gres-heart/30 text-xs text-gres-heart font-medium leading-relaxed"
             >
-              {errorMessage}
+              Correo o contraseña incorrectos. Verifica los datos e intenta de nuevo.
             </p>
           )}
 
           <button
             type="submit"
-            className="w-full py-3 px-5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            disabled={isPending}
+            className="w-full py-3 px-5 rounded-full bg-gres-glaze text-gres-bg font-medium text-sm hover:bg-gres-glazeDark transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
           >
-            Entrar al panel
+            {isPending ? 'Entrando…' : 'Entrar al panel'}
           </button>
         </form>
       </div>

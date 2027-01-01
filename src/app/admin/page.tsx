@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import {
   AdminDeleteBar,
   AdminDeleteProvider,
@@ -12,6 +13,7 @@ import {
 } from '../../components/AdminPieceDialogProvider';
 import { PieceThumbnail } from '../../components/PieceThumbnail';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
+import { isAdmin } from '../../lib/auth';
 import { getAdminPieces, getAllTags } from '../../lib/pieces';
 import type { PieceStatus } from '../../types/ceramic';
 
@@ -24,6 +26,8 @@ const STATUS_LABELS: Record<PieceStatus, string> = {
 };
 
 export default async function AdminRoutePage() {
+  if (!(await isAdmin())) redirect('/login');
+
   const [pieces, tags] = await Promise.all([getAdminPieces(), getAllTags()]);
 
   return (

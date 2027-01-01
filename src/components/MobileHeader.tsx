@@ -3,21 +3,17 @@
 import { LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { logout } from '../app/login/actions';
 
 interface MobileHeaderProps {
   currentPath: string;
   minimal?: boolean;
-  onAdminLogout?: () => void;
 }
 
 const SCROLL_ENTER_PX = 36;
 const SCROLL_EXIT_PX = 10;
 
-export function MobileHeader({
-  currentPath,
-  minimal = false,
-  onAdminLogout,
-}: MobileHeaderProps) {
+export function MobileHeader({ currentPath, minimal = false }: MobileHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -128,15 +124,16 @@ export function MobileHeader({
           </button>
         )}
 
-        {minimal && onAdminLogout && (
-          <button
-            type="button"
-            onClick={onAdminLogout}
-            className="inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full bg-gres-surface border border-gres-border text-xs font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
-          >
-            <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
-            <span>Cerrar sesión</span>
-          </button>
+        {minimal && (
+          <form action={logout}>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full bg-gres-surface border border-gres-border text-xs font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            >
+              <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </button>
+          </form>
         )}
       </div>
 

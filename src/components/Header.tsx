@@ -3,24 +3,18 @@
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { logout } from '../app/login/actions';
 import { MobileHeader } from './MobileHeader';
-import { useStorefront } from './StorefrontProvider';
 
 export function Header() {
   const pathname = usePathname();
-  const { isAdminAuthenticated, logoutAdmin } = useStorefront();
 
   const currentPath = pathname ?? '/';
   const minimal = currentPath === '/admin';
-  const onAdminLogout = minimal && isAdminAuthenticated ? logoutAdmin : undefined;
 
   return (
     <header className="sticky top-0 z-40 bg-gres-bg/90 backdrop-blur-md border-b border-gres-border/80">
-      <MobileHeader
-        currentPath={currentPath}
-        minimal={minimal}
-        onAdminLogout={onAdminLogout}
-      />
+      <MobileHeader currentPath={currentPath} minimal={minimal} />
 
       <div className="hidden md:flex max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex-wrap items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group">
@@ -90,15 +84,16 @@ export function Header() {
           </nav>
         )}
 
-        {minimal && onAdminLogout && (
-          <button
-            type="button"
-            onClick={onAdminLogout}
-            className="ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gres-surface border border-gres-border text-xs sm:text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
-          >
-            <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
-            <span>Cerrar sesión</span>
-          </button>
+        {minimal && (
+          <form action={logout} className="ml-auto">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gres-surface border border-gres-border text-xs sm:text-sm font-medium text-gres-ink hover:bg-gres-elevated transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gres-glaze/50"
+            >
+              <LogOut className="w-4 h-4 text-gres-muted" strokeWidth={1.75} aria-hidden="true" />
+              <span>Cerrar sesión</span>
+            </button>
+          </form>
         )}
       </div>
     </header>

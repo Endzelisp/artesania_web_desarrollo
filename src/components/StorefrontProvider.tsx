@@ -44,9 +44,6 @@ interface StorefrontContextValue {
   inquiryMessage: string;
   setInquiryMessage: (value: string) => void;
   inquirePiece: (piece: CeramicPiece) => void;
-  isAdminAuthenticated: boolean;
-  loginAdmin: () => void;
-  logoutAdmin: () => void;
 }
 
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
@@ -58,7 +55,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [favoriteIdList, setFavoriteIdList] = useState<string[]>([]);
   const [hasHydratedWishlist, setHasHydratedWishlist] = useState(false);
   const [inquiryMessage, setInquiryMessage] = useState('');
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
   const favoriteIds = useMemo(() => new Set(favoriteIdList), [favoriteIdList]);
 
@@ -108,14 +104,6 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     [pathname, router]
   );
 
-  const loginAdmin = useCallback(() => {
-    setIsAdminAuthenticated(true);
-  }, []);
-
-  const logoutAdmin = useCallback(() => {
-    setIsAdminAuthenticated(false);
-  }, []);
-
   const value = useMemo<StorefrontContextValue>(
     () => ({
       favoriteIds,
@@ -123,18 +111,12 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       inquiryMessage,
       setInquiryMessage,
       inquirePiece,
-      isAdminAuthenticated,
-      loginAdmin,
-      logoutAdmin,
     }),
     [
       favoriteIds,
       toggleFavorite,
       inquiryMessage,
       inquirePiece,
-      isAdminAuthenticated,
-      loginAdmin,
-      logoutAdmin,
     ]
   );
 
