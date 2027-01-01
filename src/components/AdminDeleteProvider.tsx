@@ -15,6 +15,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { deletePieces } from '../app/admin/actions';
+import { useSessionExpired } from './SessionExpiredProvider';
 
 interface AdminDeleteContextValue {
   selectedIds: ReadonlySet<string>;
@@ -87,6 +88,8 @@ export function AdminDeleteProvider({ children }: { children: ReactNode }) {
     closeDialog();
   };
 
+  const { reportSessionExpired } = useSessionExpired();
+
   const confirmDelete = async () => {
     if (!pending || deleting) return;
     setDeleting(true);
@@ -94,6 +97,12 @@ export function AdminDeleteProvider({ children }: { children: ReactNode }) {
     try {
       const result = await deletePieces(pending.ids);
       if (!result.ok) {
+        if (result.sessionExpired) {
+          reportSessionExpired(
+            pending.ids.length === 1 ? 'Eliminar la pieza' : 'Eliminar las piezas'
+          );
+          return;
+        }
         setError(result.error);
         return;
       }

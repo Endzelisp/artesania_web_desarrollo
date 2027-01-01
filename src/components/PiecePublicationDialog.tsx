@@ -17,7 +17,9 @@ import { createPiece, updatePiece } from '../app/admin/actions';
 import { slugify } from '../lib/piece-url';
 import { decimalPlaces, parseNumeric, priceError, sanitizeNumeric } from '../lib/price';
 import { quantityError, sanitizeInteger } from '../lib/quantity';
+import { SessionExpiredError } from '../lib/session-expired';
 import type { CeramicPiece, PieceStatus, PieceTag } from '../types/ceramic';
+import { useSessionExpired } from './SessionExpiredProvider';
 
 const MAX_SHORT_DESCRIPTION = 80;
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -89,6 +91,9 @@ function weightError(value: string): string | null {
 
 async function requestUploadAuth(): Promise<UploadAuth> {
   const response = await fetch('/api/imagekit/upload-auth', { method: 'POST' });
+  if (response.status === 401) {
+    throw new SessionExpiredError();
+  }
   if (!response.ok) {
     let message = 'No se pudieron preparar las credenciales de subida.';
     try {
@@ -181,6 +186,7 @@ export function PiecePublicationDialog({
   const photoIdRef = useRef(0);
   const tagIdRef = useRef(0);
   const dragSourceRef = useRef<number | null>(null);
+  const { reportSessionExpired } = useSessionExpired();
 
   const isEditing = piece !== null;
   const originalStatus: PieceStatus | null = piece?.status ?? null;
@@ -542,12 +548,20 @@ export function PiecePublicationDialog({
         : await createPiece(payload);
 
       if (!result.ok) {
+        if (result.sessionExpired) {
+          reportSessionExpired(isEditing ? 'Guardar los cambios' : 'Guardar la publicación');
+          return;
+        }
         throw new Error(result.error);
       }
 
       clearPhotos();
       onSaved(result.warning);
     } catch (error) {
+      if (error instanceof SessionExpiredError) {
+        reportSessionExpired(isEditing ? 'Guardar los cambios' : 'Guardar la publicación');
+        return;
+      }
       setSaveError(
         error instanceof Error ? error.message : 'No se pudo guardar la pieza. Inténtalo de nuevo.'
       );

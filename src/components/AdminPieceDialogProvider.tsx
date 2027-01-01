@@ -16,6 +16,7 @@ import type { CeramicPiece, PieceTag } from '../types/ceramic';
 import { PiecePublicationDialog } from './PiecePublicationDialog';
 import { PriceUpdateDialog } from './PriceUpdateDialog';
 import { QuantityUpdateDialog } from './QuantityUpdateDialog';
+import { useSessionExpired } from './SessionExpiredProvider';
 
 interface PieceDialogContextValue {
   openCreate: () => void;
@@ -90,6 +91,8 @@ export function AdminPieceDialogProvider({
     [router]
   );
 
+  const { reportSessionExpired } = useSessionExpired();
+
   const activate = useCallback(
     async (id: string) => {
       if (activatingRef.current) return;
@@ -99,6 +102,10 @@ export function AdminPieceDialogProvider({
       try {
         const result = await activatePiece(id);
         if (!result.ok) {
+          if (result.sessionExpired) {
+            reportSessionExpired('Activar la publicación');
+            return;
+          }
           setActivateError(result.error);
           return;
         }

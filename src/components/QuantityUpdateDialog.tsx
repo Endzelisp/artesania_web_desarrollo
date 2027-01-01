@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type SyntheticEvent
 import { updatePieceQuantity } from '../app/admin/actions';
 import { quantityError, sanitizeInteger } from '../lib/quantity';
 import type { CeramicPiece } from '../types/ceramic';
+import { useSessionExpired } from './SessionExpiredProvider';
 
 interface QuantityUpdateDialogProps {
   piece: CeramicPiece;
@@ -16,6 +17,7 @@ export function QuantityUpdateDialog({ piece, onClose, onSaved }: QuantityUpdate
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
+  const { reportSessionExpired } = useSessionExpired();
 
   const [quantity, setQuantity] = useState(String(piece.quantity));
   const [saving, setSaving] = useState(false);
@@ -70,6 +72,10 @@ export function QuantityUpdateDialog({ piece, onClose, onSaved }: QuantityUpdate
     try {
       const result = await updatePieceQuantity({ id: piece.id, quantity: value });
       if (!result.ok) {
+        if (result.sessionExpired) {
+          reportSessionExpired('Actualizar la cantidad');
+          return;
+        }
         setError(result.error);
         return;
       }

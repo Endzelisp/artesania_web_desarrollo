@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type SyntheticEvent
 import { updatePiecePrice } from '../app/admin/actions';
 import { parseNumeric, priceError, sanitizeNumeric } from '../lib/price';
 import type { CeramicPiece } from '../types/ceramic';
+import { useSessionExpired } from './SessionExpiredProvider';
 
 interface PriceUpdateDialogProps {
   piece: CeramicPiece;
@@ -16,6 +17,7 @@ export function PriceUpdateDialog({ piece, onClose, onSaved }: PriceUpdateDialog
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
+  const { reportSessionExpired } = useSessionExpired();
 
   const [price, setPrice] = useState(piece.price == null ? '' : String(piece.price));
   const [saving, setSaving] = useState(false);
@@ -60,6 +62,10 @@ export function PriceUpdateDialog({ piece, onClose, onSaved }: PriceUpdateDialog
     try {
       const result = await updatePiecePrice({ id: piece.id, price: parsed });
       if (!result.ok) {
+        if (result.sessionExpired) {
+          reportSessionExpired('Actualizar el precio');
+          return;
+        }
         setError(result.error);
         return;
       }

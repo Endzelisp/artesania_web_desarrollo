@@ -34,7 +34,7 @@ export interface CreatePieceInput {
 
 export type CreatePieceResult =
   | { ok: true; warning: null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; sessionExpired?: boolean };
 
 interface NormalizedPiece {
   title: string | null;
@@ -57,7 +57,7 @@ type Validated =
       photos: Array<{ url: string; fileId: string }>;
       tags: Array<{ name: string; slug: string }>;
     }
-  | { ok: false; error: string };
+  | { ok: false; error: string; sessionExpired?: boolean };
 
 function generateShortId(): string {
   return randomInt(0, 36 ** 6).toString(36).padStart(6, '0');
@@ -234,7 +234,7 @@ function revalidatePiecePages(): void {
 
 export async function createPiece(input: CreatePieceInput): Promise<CreatePieceResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   const result = validate(input, false);
@@ -309,11 +309,11 @@ const MAX_DELETE = 100;
 
 export type DeletePiecesResult =
   | { ok: true; warning: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; sessionExpired?: boolean };
 
 export async function deletePieces(ids: string[]): Promise<DeletePiecesResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   if (!Array.isArray(ids) || ids.length === 0) {
@@ -393,7 +393,7 @@ export interface UpdatePieceInput extends CreatePieceInput {
 
 export type UpdatePieceResult =
   | { ok: true; warning: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; sessionExpired?: boolean };
 
 function rawPhotoFileIds(photos: unknown): string[] {
   if (!Array.isArray(photos)) return [];
@@ -408,7 +408,7 @@ function rawPhotoFileIds(photos: unknown): string[] {
 
 export async function updatePiece(input: UpdatePieceInput): Promise<UpdatePieceResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -500,13 +500,13 @@ export interface UpdatePiecePriceInput {
   price: number | null;
 }
 
-export type UpdatePiecePriceResult = { ok: true } | { ok: false; error: string };
+export type UpdatePiecePriceResult = { ok: true } | { ok: false; error: string; sessionExpired?: boolean };
 
 export async function updatePiecePrice(
   input: UpdatePiecePriceInput
 ): Promise<UpdatePiecePriceResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -566,13 +566,13 @@ export interface UpdatePieceQuantityInput {
 
 export type UpdatePieceQuantityResult =
   | { ok: true; warning: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; sessionExpired?: boolean };
 
 export async function updatePieceQuantity(
   input: UpdatePieceQuantityInput
 ): Promise<UpdatePieceQuantityResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -634,11 +634,11 @@ export async function updatePieceQuantity(
   return { ok: true, warning };
 }
 
-export type ActivatePieceResult = { ok: true } | { ok: false; error: string };
+export type ActivatePieceResult = { ok: true } | { ok: false; error: string; sessionExpired?: boolean };
 
 export async function activatePiece(id: string): Promise<ActivatePieceResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: ADMIN_SESSION_REQUIRED };
+    return { ok: false, error: ADMIN_SESSION_REQUIRED, sessionExpired: true };
   }
 
   if (typeof id !== 'string' || !UUID_PATTERN.test(id)) {
