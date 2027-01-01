@@ -7,36 +7,33 @@
 
 @theme {
   /* Neutral canvas & surfaces */
-  --color-gres-bg: #faf6f0; /* primary canvas + catalog card background */
-  --color-gres-surface: #f2ece1; /* secondary surfaces / section containers */
-  --color-gres-elevated: #eae1d2; /* hover background for neutral buttons */
-  --color-gres-border: #e3d9c8; /* 1px hairline borders, inputs, dividers */
+  --color-gres-bg: #fef6ea; /* primary canvas + catalog card background */
+  --color-gres-surface: #f7ecdd; /* secondary surfaces / section containers */
+  --color-gres-elevated: #f0e1cd; /* hover background for neutral buttons */
+  --color-gres-border: #ecddc6; /* 1px hairline borders, inputs, dividers */
 
   /* Text */
-  --color-gres-ink: #24211e; /* body text, headings, high-contrast buttons */
-  --color-gres-muted: #665b52; /* secondary copy, descriptions, placeholders */
+  --color-gres-ink: #4b230d; /* headings, body text, primary brown buttons */
+  --color-gres-muted: #5c4539; /* secondary copy, descriptions, placeholders */
 
   /* Accents */
-  --color-gres-glaze: #2f7a78; /* primary accent — CTAs, active links, focus */
-  --color-gres-glazeDark: #235e5c; /* hover of primary accent */
+  --color-gres-glaze: #2f6f72; /* primary accent: CTAs, active links, focus */
+  --color-gres-glazeDark: #245659; /* hover of primary accent */
   --color-gres-cobalt: #2b5b84; /* secondary accent */
-  --color-gres-heart: #c85a48; /* warm accent — alerts, kickers */
+  --color-gres-heart: #b04836; /* warm accent: alerts, kickers */
 
-  --shadow-ceramic: 0 10px 30px -10px rgba(36, 33, 30, 0.08);
-  --shadow-ceramic-hover: 0 18px 40px -12px rgba(36, 33, 30, 0.14);
+  /* Decorative only: too light for text */
+  --color-gres-sun: #f6ce96;
+  --color-gres-sage: #cbd2c6;
+
+  --shadow-ceramic: 0 10px 30px -10px rgba(75, 35, 13, 0.1);
+  --shadow-ceramic-hover: 0 18px 40px -12px rgba(75, 35, 13, 0.16);
 }
 
 @layer base {
   body {
-    background-color: #faf6f0;
-    color: #24211e;
-    background-image:
-      radial-gradient(rgba(102, 91, 82, 0.055) 1px, transparent 0),
-      radial-gradient(rgba(47, 122, 120, 0.035) 1px, transparent 0);
-    background-size: 36px 36px;
-    background-position:
-      0 0,
-      18px 18px;
+    background-color: var(--color-gres-bg);
+    color: var(--color-gres-ink);
   }
 }
 
