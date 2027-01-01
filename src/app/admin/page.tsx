@@ -109,7 +109,7 @@ export default async function AdminRoutePage() {
                       const cellBorder = isLast ? '' : 'border-b border-gres-border';
                       const coverUrl = piece.images[0]?.url ?? null;
                       const thumbnailSrc = coverUrl
-                        ? `${coverUrl}${coverUrl.includes('?') ? '&' : '?'}tr=w-80,h-80,c-at_max`
+                        ? `${coverUrl}${coverUrl.includes('?') ? '&' : '?'}tr=w-80,h-80`
                         : null;
                       return (
                         <tr
