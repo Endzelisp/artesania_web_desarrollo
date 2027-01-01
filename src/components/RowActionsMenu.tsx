@@ -20,7 +20,7 @@ export function RowActionsMenu({ piece }: RowActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const pieceTitle = piece.title ?? '';
   const { requestDelete } = useAdminDelete();
-  const { openEdit, openPriceUpdate, openQuantityUpdate } = usePieceDialog();
+  const { openEdit, openPriceUpdate, openQuantityUpdate, activate, activatingId } = usePieceDialog();
 
   return (
     <>
@@ -82,6 +82,19 @@ export function RowActionsMenu({ piece }: RowActionsMenuProps) {
         >
           Actualizar cantidad
         </button>
+        {piece.status === 'paused' && piece.quantity > 0 && (
+          <button
+            type="button"
+            role="menuitem"
+            popoverTarget={menuId}
+            popoverTargetAction="hide"
+            disabled={activatingId === piece.id}
+            onClick={() => activate(piece.id)}
+            className={`${MENU_ITEM_CLASS} text-gres-ink hover:bg-gres-elevated focus-visible:ring-gres-glaze/50 disabled:opacity-50 disabled:cursor-default`}
+          >
+            Activar publicación
+          </button>
+        )}
 
         <div role="separator" className="my-1.5 h-px bg-gres-border" />
 

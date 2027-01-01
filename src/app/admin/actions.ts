@@ -618,7 +618,7 @@ export async function updatePieceQuantity(
 
   const warning =
     pieceRow.status === 'paused' && pieceRow.quantity === 0 && quantity > 0
-      ? 'La pieza sigue pausada. Actívala desde «Editar».'
+      ? 'La pieza sigue pausada. Actívala con «Activar publicación» o desde «Editar».'
       : null;
 
   const { error: updateError } = await supabase
@@ -631,4 +631,63 @@ export async function updatePieceQuantity(
 
   revalidatePiecePages();
   return { ok: true, warning };
+}
+
+export type ActivatePieceResult = { ok: true } | { ok: false; error: string };
+
+export async function activatePiece(id: string): Promise<ActivatePieceResult> {
+  if (process.env.NODE_ENV === 'production') {
+    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  }
+
+  if (typeof id !== 'string' || !UUID_PATTERN.test(id)) {
+    return { ok: false, error: 'El identificador de la pieza no es válido.' };
+  }
+
+  let supabase: SupabaseClientInstance;
+  try {
+    supabase = getSupabase();
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'No se pudo conectar con la base de datos.',
+    };
+  }
+
+  const { data: pieceRow, error: readError } = await supabase
+    .from('pieces')
+    .select('status, quantity, title, short_description, price')
+    .eq('id', id)
+    .maybeSingle();
+  if (readError) {
+    return { ok: false, error: 'No se pudo leer la pieza.' };
+  }
+  if (!pieceRow) {
+    return { ok: false, error: 'La pieza no existe.' };
+  }
+
+  if (pieceRow.status !== 'paused') {
+    return { ok: false, error: 'Solo se puede activar una pieza pausada.' };
+  }
+  if (pieceRow.quantity <= 0) {
+    return { ok: false, error: 'La pieza no tiene stock; no se puede activar.' };
+  }
+  if (
+    (pieceRow.title ?? '').trim() === '' ||
+    (pieceRow.short_description ?? '').trim() === '' ||
+    pieceRow.price == null
+  ) {
+    return { ok: false, error: 'La pieza no está completa para publicar.' };
+  }
+
+  const { error: updateError } = await supabase
+    .from('pieces')
+    .update({ status: 'active' })
+    .eq('id', id);
+  if (updateError) {
+    return { ok: false, error: 'No se pudo activar la pieza.' };
+  }
+
+  revalidatePiecePages();
+  return { ok: true };
 }

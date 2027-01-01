@@ -7,6 +7,7 @@ import {
 import {
   AdminPieceDialogProvider,
   NewPublicationButton,
+  PieceActionError,
   PieceDialogWarning,
 } from '../../components/AdminPieceDialogProvider';
 import { PieceThumbnail } from '../../components/PieceThumbnail';
@@ -42,6 +43,7 @@ export default async function AdminRoutePage() {
           </nav>
 
           <PieceDialogWarning />
+          <PieceActionError />
           <AdminDeleteWarning />
 
           <section

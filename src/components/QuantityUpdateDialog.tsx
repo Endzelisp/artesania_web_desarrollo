@@ -31,7 +31,7 @@ export function QuantityUpdateDialog({ piece, onClose, onSaved }: QuantityUpdate
     piece.quantity === 0 &&
     numericQuantity != null &&
     numericQuantity > 0
-      ? 'La pieza sigue pausada. Actívala desde «Editar».'
+      ? 'La pieza sigue pausada. Actívala con «Activar publicación» o desde «Editar».'
       : null;
 
   useEffect(() => {
