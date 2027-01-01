@@ -1,14 +1,12 @@
-import { deleteImageKitFile, imageKitWritesEnabled } from '../../../../../lib/imagekit';
+import { ADMIN_SESSION_REQUIRED, isAdmin } from '../../../../../lib/auth';
+import { deleteImageKitFile } from '../../../../../lib/imagekit';
 
 export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ fileId: string }> }
 ): Promise<Response> {
-  if (!imageKitWritesEnabled()) {
-    return Response.json(
-      { error: 'Las publicaciones están deshabilitadas en producción.' },
-      { status: 403 }
-    );
+  if (!(await isAdmin())) {
+    return Response.json({ error: ADMIN_SESSION_REQUIRED }, { status: 401 });
   }
 
   const { fileId } = await params;

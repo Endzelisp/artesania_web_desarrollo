@@ -12,15 +12,7 @@ export interface ImageKitUploadAuth {
   folder: string;
 }
 
-export function imageKitWritesEnabled(): boolean {
-  return process.env.NODE_ENV !== 'production';
-}
-
 export function getImageKitUploadAuth(): ImageKitUploadAuth {
-  if (!imageKitWritesEnabled()) {
-    throw new Error('Las publicaciones están deshabilitadas en producción.');
-  }
-
   const publicKey = process.env.IMAGEKIT_PUBLIC_KEY;
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   if (!publicKey || !privateKey) {

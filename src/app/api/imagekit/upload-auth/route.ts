@@ -1,11 +1,9 @@
-import { getImageKitUploadAuth, imageKitWritesEnabled } from '../../../../lib/imagekit';
+import { ADMIN_SESSION_REQUIRED, isAdmin } from '../../../../lib/auth';
+import { getImageKitUploadAuth } from '../../../../lib/imagekit';
 
 export async function POST(): Promise<Response> {
-  if (!imageKitWritesEnabled()) {
-    return Response.json(
-      { error: 'Las publicaciones están deshabilitadas en producción.' },
-      { status: 403 }
-    );
+  if (!(await isAdmin())) {
+    return Response.json({ error: ADMIN_SESSION_REQUIRED }, { status: 401 });
   }
 
   try {

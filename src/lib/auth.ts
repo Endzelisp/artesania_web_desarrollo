@@ -4,6 +4,9 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from './supabase';
 
+export const ADMIN_SESSION_REQUIRED =
+  'Tu sesión ha caducado. Inicia sesión de nuevo para continuar.';
+
 export function getAdminEmail(): string {
   return (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
 }

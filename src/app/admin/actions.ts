@@ -2,6 +2,7 @@
 
 import { randomInt } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
+import { ADMIN_SESSION_REQUIRED, isAdmin } from '../../lib/auth';
 import { deleteImageKitFile } from '../../lib/imagekit';
 import { slugify } from '../../lib/piece-url';
 import { getSupabase } from '../../lib/supabase';
@@ -232,8 +233,8 @@ function revalidatePiecePages(): void {
 }
 
 export async function createPiece(input: CreatePieceInput): Promise<CreatePieceResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   const result = validate(input, false);
@@ -311,8 +312,8 @@ export type DeletePiecesResult =
   | { ok: false; error: string };
 
 export async function deletePieces(ids: string[]): Promise<DeletePiecesResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   if (!Array.isArray(ids) || ids.length === 0) {
@@ -406,8 +407,8 @@ function rawPhotoFileIds(photos: unknown): string[] {
 }
 
 export async function updatePiece(input: UpdatePieceInput): Promise<UpdatePieceResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -504,8 +505,8 @@ export type UpdatePiecePriceResult = { ok: true } | { ok: false; error: string }
 export async function updatePiecePrice(
   input: UpdatePiecePriceInput
 ): Promise<UpdatePiecePriceResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -570,8 +571,8 @@ export type UpdatePieceQuantityResult =
 export async function updatePieceQuantity(
   input: UpdatePieceQuantityInput
 ): Promise<UpdatePieceQuantityResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   if (typeof input?.id !== 'string' || !UUID_PATTERN.test(input.id)) {
@@ -636,8 +637,8 @@ export async function updatePieceQuantity(
 export type ActivatePieceResult = { ok: true } | { ok: false; error: string };
 
 export async function activatePiece(id: string): Promise<ActivatePieceResult> {
-  if (process.env.NODE_ENV === 'production') {
-    return { ok: false, error: 'Las publicaciones están deshabilitadas en producción.' };
+  if (!(await isAdmin())) {
+    return { ok: false, error: ADMIN_SESSION_REQUIRED };
   }
 
   if (typeof id !== 'string' || !UUID_PATTERN.test(id)) {
