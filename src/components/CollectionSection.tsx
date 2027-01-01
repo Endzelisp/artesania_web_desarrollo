@@ -86,8 +86,7 @@ export function CollectionSection({
         {/* Grid de Piezas */}
         {pieces.length === 0 ? (
           <p className="max-w-xl text-sm sm:text-base text-gres-muted leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua.
+            Todavía no hay piezas en la vitrina. Vuelve pronto: el taller está trabajando.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
